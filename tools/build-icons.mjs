@@ -3,7 +3,11 @@
 // Runwa — выбран знак B (шеврон «выполнить» и курсор). Vimperium — голова робота бренда:
 //   K1–K3 крупный план (гладкая челюсть, решётка, по портрету), W1–W2 голова целиком (с клинками и без).
 // Каждый вариант выходит в форме macOS (скруглённый квадрат с полями) и квадратом для Windows,
-// в полном рисунке и в упрощённом (-small) для 16 и 32px. Для Runwa — ещё одноцветный знак для трея.
+// в полном рисунке и в упрощённом (-small) для 16 и 32px.
+// Иконки-пластины (выбор владельца 2026-12-02, tray.html: значок C, иконка приложения II) — из tools/plate-icons.mjs:
+// <приложение>-plate-mac.svg и -win.svg (иконка приложения), <приложение>-plate-tray.svg (значок строки меню @2x, образец).
+// Растровые наборы трея по размерам и состояниям собирает npm run icons:apps.
+import { plateAppIcon, plateColors, trayIcon } from './plate-icons.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,13 +156,16 @@ const tile = (body, shape) => {
   return `${head}<rect width="1024" height="1024" fill="${C.bg}"/><g transform="scale(${k})">${body}</g></svg>\n`;
 };
 
-// Одноцветный знак Runwa для трея и строки меню (шаблон macOS: чёрное на прозрачном, система перекрашивает сама).
-const tray = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">${runwa(true, { yellow: '#000', peach: '#000' })}</svg>\n`;
 
 const out = join(root, 'brand/icons');
 mkdirSync(join(out, 'current'), { recursive: true });
 for (const f of readdirSync(out)) if (f.endsWith('.svg')) rmSync(join(out, f)); // прежние варианты не оставлять
-const files = { 'runwa-b-tray.svg': tray() }; // у Vimperium значка в трее нет
+const files = {}; // у Vimperium значка в трее нет
+const P = plateColors(t);
+for (const app of ['runwa', 'starshoy']) {
+  for (const shape of ['mac', 'win']) files[`${app}-plate-${shape}.svg`] = plateAppIcon({ app, shape, colors: P });
+  files[`${app}-plate-tray.svg`] = trayIcon({ app, style: 'yellow', os: 'mac', u: 4, colors: P }) + '\n';
+}
 for (const [app, set] of Object.entries(ART)) for (const [v, draw] of Object.entries(set)) for (const shape of ['mac', 'win']) {
   files[`${app}-${v}-${shape}.svg`] = tile(draw(false), shape);
   files[`${app}-${v}-${shape}-small.svg`] = tile(draw(true), shape);
