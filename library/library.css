@@ -1,6 +1,7 @@
 /* Оформление страницы-библиотеки (не компоненты бренда). Только токены: страница целиком в выбранной теме. */
 * { box-sizing: border-box; }
-html { scroll-padding-top: 130px; }
+/* место под полосу прокрутки занято всегда: при переходе между вкладками разной длины страница не сдвигается (как в Vimperium) */
+html { scroll-padding-top: 130px; scrollbar-gutter: stable; background: var(--bw-bg); }
 body {
   margin: 0; background: var(--bw-bg); color: var(--bw-text);
   font: 14px/1.5 var(--bw-font-sans); -webkit-font-smoothing: antialiased;

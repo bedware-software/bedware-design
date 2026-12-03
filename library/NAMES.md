@@ -4,6 +4,37 @@
 Имя — как называть словами; якорь — ссылка на образец: `<адрес библиотеки>#<якорь>`.
 Локально: `npm run library:serve` → http://localhost:4174/
 
+## Бренд — `#brand`
+
+### Логотип и названия — `#logos`
+
+| Имя | Код | Якорь |
+| --- | --- | --- |
+| Логотип bedware software на чёрном | `brand/logo/bedware-software-on-black.svg` | `#logo.bedware-software-on-black` |
+| Постер bedware software, PNG | `brand/logo/bedware-software-poster.png` | `#logo.bedware-software-poster-png` |
+| Постер bedware software | `brand/logo/bedware-software-poster.svg` | `#logo.bedware-software-poster` |
+| Логотип bedware software | `brand/logo/bedware-software.svg` | `#logo.bedware-software` |
+| Логотип bedware | `brand/logo/bedware.svg` | `#logo.bedware` |
+| Название Nota | `brand/logo/nota.svg` | `#logo.nota` |
+| Постер Runwa, PNG | `brand/logo/runwa-poster.png` | `#logo.runwa-poster-png` |
+| Постер Runwa | `brand/logo/runwa-poster.svg` | `#logo.runwa-poster` |
+| Название Runwa | `brand/logo/runwa.svg` | `#logo.runwa` |
+| Постер Vimperium, PNG | `brand/logo/vimperium-poster.png` | `#logo.vimperium-poster-png` |
+| Постер Vimperium | `brand/logo/vimperium-poster.svg` | `#logo.vimperium-poster` |
+| Название Vimperium | `brand/logo/vimperium.svg` | `#logo.vimperium` |
+
+### Иллюстрации — `#art`
+
+| Имя | Код | Якорь |
+| --- | --- | --- |
+| Посланник со скрещёнными мечами | `brand/illustrations/ambassador-crossed-swords.jpg` | `#art.ambassador-crossed-swords` |
+| Посланник на закате | `brand/illustrations/ambassador-golden-halo.jpg` | `#art.ambassador-golden-halo` |
+| Посланник в полный рост | `brand/illustrations/ambassador-standing.jpg` | `#art.ambassador-standing` |
+| Посланник, золотой нимб | `brand/illustrations/ambassador-stormbound-peaks.jpg` | `#art.ambassador-stormbound-peaks` |
+| Посланник с крыльями | `brand/illustrations/ambassador-stormlight.jpg` | `#art.ambassador-stormlight` |
+| Подложка постеров | `brand/backdrop.png` | `#art.backdrop-png` |
+| Робот | `brand/robot.png` | `#art.robot-png` |
+
 ## Основы — `#foundations`
 
 ### Цвета — `#colors`
@@ -399,34 +430,3 @@
 | Трей Старшой: дописывает | `brand/icons/app/starshoy/tray/finishing.png · @2x.png · .ico` | `#tray.starshoy.finishing` |
 | Трей Старшой: ожидание | `brand/icons/app/starshoy/tray/idle.png · @2x.png · .ico` | `#tray.starshoy.idle` |
 | Трей Старшой: запись | `brand/icons/app/starshoy/tray/recording.png · @2x.png · .ico` | `#tray.starshoy.recording` |
-
-## Бренд — `#brand`
-
-### Логотип и названия — `#logos`
-
-| Имя | Код | Якорь |
-| --- | --- | --- |
-| Логотип bedware software на чёрном | `brand/logo/bedware-software-on-black.svg` | `#logo.bedware-software-on-black` |
-| Постер bedware software, PNG | `brand/logo/bedware-software-poster.png` | `#logo.bedware-software-poster-png` |
-| Постер bedware software | `brand/logo/bedware-software-poster.svg` | `#logo.bedware-software-poster` |
-| Логотип bedware software | `brand/logo/bedware-software.svg` | `#logo.bedware-software` |
-| Логотип bedware | `brand/logo/bedware.svg` | `#logo.bedware` |
-| Название Nota | `brand/logo/nota.svg` | `#logo.nota` |
-| Постер Runwa, PNG | `brand/logo/runwa-poster.png` | `#logo.runwa-poster-png` |
-| Постер Runwa | `brand/logo/runwa-poster.svg` | `#logo.runwa-poster` |
-| Название Runwa | `brand/logo/runwa.svg` | `#logo.runwa` |
-| Постер Vimperium, PNG | `brand/logo/vimperium-poster.png` | `#logo.vimperium-poster-png` |
-| Постер Vimperium | `brand/logo/vimperium-poster.svg` | `#logo.vimperium-poster` |
-| Название Vimperium | `brand/logo/vimperium.svg` | `#logo.vimperium` |
-
-### Иллюстрации — `#art`
-
-| Имя | Код | Якорь |
-| --- | --- | --- |
-| Посланник со скрещёнными мечами | `brand/illustrations/ambassador-crossed-swords.jpg` | `#art.ambassador-crossed-swords` |
-| Посланник на закате | `brand/illustrations/ambassador-golden-halo.jpg` | `#art.ambassador-golden-halo` |
-| Посланник в полный рост | `brand/illustrations/ambassador-standing.jpg` | `#art.ambassador-standing` |
-| Посланник, золотой нимб | `brand/illustrations/ambassador-stormbound-peaks.jpg` | `#art.ambassador-stormbound-peaks` |
-| Посланник с крыльями | `brand/illustrations/ambassador-stormlight.jpg` | `#art.ambassador-stormlight` |
-| Подложка постеров | `brand/backdrop.png` | `#art.backdrop-png` |
-| Робот | `brand/robot.png` | `#art.robot-png` |

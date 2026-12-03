@@ -219,7 +219,7 @@ function App() {
     <>
       <header className="lib-top">
         <div className="lib-top__row">
-          <a className="lib-logo" href="#foundations" onClick={(ev) => { ev.preventDefault(); pickTab(TABS[0].id) }}>bedware</a>
+          <a className="lib-logo" href={`#${TABS[0].id}`} onClick={(ev) => { ev.preventDefault(); pickTab(TABS[0].id) }}>bedware</a>
           <span className="lib-title">библиотека компонентов <span className="lib-muted">@bedware/ui {manifest.version}</span></span>
           <span className="lib-search"><InputField size="sm" placeholder="Найти: «кнопка малая», Button.sm, plate…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Поиск по библиотеке" /></span>
           <label className="lib-theme">тема

@@ -6,6 +6,7 @@
 export interface Tab { id: string; title: string; about: string }
 
 export const TABS: Tab[] = [
+  { id: 'brand', title: 'Бренд', about: 'Логотип, названия продуктов, постеры, иллюстрации — из brand/.' },
   { id: 'foundations', title: 'Основы', about: 'Цвета, шрифты, отступы, скругления, тени и движение — всё из tokens/tokens.json. Цвета показаны в выбранной теме.' },
   { id: 'buttons', title: 'Кнопки', about: 'Кнопка, кнопка-значок, кнопка-ссылка.' },
   { id: 'inputs', title: 'Поля и выбор', about: 'Поля ввода, флажки, переключатели, сегменты, списки, ползунки.' },
@@ -14,7 +15,6 @@ export const TABS: Tab[] = [
   { id: 'marks', title: 'Метки и клавиши', about: 'Клавиши и полоса подсказок, подсказки при наведении, бейджи, метки, мелкие формы.' },
   { id: 'keyboard', title: 'Клавиатура', about: 'Навигация по форме клавишами Vim — вход @bedware/ui/vim-form.' },
   { id: 'icons', title: 'Иконки', about: 'Иконки приложений и значки трея — из brand/icons (npm run icons, npm run icons:apps).' },
-  { id: 'brand', title: 'Бренд', about: 'Логотип, названия продуктов, постеры, иллюстрации — из brand/.' },
 ]
 
 /** Цвета: имя по-русски для каждого токена из tokens.json. */
