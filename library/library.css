@@ -1,0 +1,88 @@
+/* Оформление страницы-библиотеки (не компоненты бренда). Только токены: страница целиком в выбранной теме. */
+* { box-sizing: border-box; }
+html { scroll-padding-top: 130px; }
+body {
+  margin: 0; background: var(--bw-bg); color: var(--bw-text);
+  font: 14px/1.5 var(--bw-font-sans); -webkit-font-smoothing: antialiased;
+  transition: background-color var(--bw-duration-base), color var(--bw-duration-base);
+}
+a { color: var(--bw-link); text-decoration: none; }
+code { font: 12px/1.45 var(--bw-font-mono); color: var(--bw-link); }
+.lib-muted { color: var(--bw-text-muted); }
+
+/* шапка: строка с названием, поиском и темой; под ней вкладки */
+.lib-top { position: sticky; top: 0; z-index: 40; background: var(--bw-surface-1); border-bottom: 1px solid var(--bw-border); }
+.lib-top__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; max-width: 1360px; margin: 0 auto; padding: 10px 24px 6px; }
+.lib-logo { font: 800 18px var(--bw-font-mono); color: var(--bw-on-plate); background: var(--bw-plate); padding: 1px 8px 2px; border-bottom: 3px solid var(--bw-plate-edge); transform: rotate(-3deg); }
+.lib-title { font: 700 14px var(--bw-font-mono); color: var(--bw-text-strong); }
+.lib-title .lib-muted { font-weight: 400; font-size: 12px; margin-left: 6px; }
+.lib-search { flex: 1 1 260px; max-width: 420px; margin-left: auto; }
+.lib-theme { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--bw-font-mono); color: var(--bw-text-muted); }
+.lib-theme select { font: 12px var(--bw-font-sans); color: var(--bw-text); background: var(--bw-field-bg); border: 1px solid var(--bw-border-strong); border-radius: var(--bw-radius-md); padding: 5px 8px; }
+.lib-tabs { display: flex; gap: 2px; max-width: 1360px; margin: 0 auto; padding: 0 20px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.lib-tabs a { font: 500 13px var(--bw-font-mono); color: var(--bw-text-muted); padding: 8px 12px 9px; border-bottom: 3px solid transparent; }
+.lib-tabs a:hover { color: var(--bw-text-strong); }
+.lib-tabs a[aria-current="page"] { color: var(--bw-text-strong); border-bottom-color: var(--bw-accent); }
+.lib-tabs a:focus-visible, .lib-name:focus-visible { outline: 2px solid var(--bw-focus); outline-offset: 2px; }
+
+.lib-main { max-width: 1360px; margin: 0 auto; padding: 8px 24px 120px; }
+.lib-about { margin: 18px 0 0; font-size: 13px; }
+
+/* раздел: заголовок компонента или группы токенов */
+.lib-section { padding-top: 32px; }
+.lib-section__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.lib-section h2 { margin: 0; font: 700 22px/1.25 var(--bw-font-mono); }
+.lib-section h2 a { color: var(--bw-text-strong); }
+.lib-section h2 a:hover { color: var(--bw-link); }
+.lib-section > p { margin: 6px 0 0; font-size: 13px; max-width: 90ch; }
+.lib-note { margin: 12px 0 0; padding-left: 18px; color: var(--bw-text-muted); }
+.lib-note li { margin: 4px 0; }
+
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; align-items: start; margin-top: 16px; }
+@media (max-width: 520px) { .lib-grid { grid-template-columns: 1fr; } .lib-top__row, .lib-main { padding-left: 16px; padding-right: 16px; } }
+.lib-section:has(.lib-card--compact) .lib-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
+/* карточка образца: имя (клик — ссылка), код, якорь; ниже живой образец */
+.lib-card { min-width: 0; background: var(--bw-surface-1); border: 1px solid var(--bw-border); border-radius: var(--bw-radius-lg); scroll-margin-top: 130px; transition: border-color var(--bw-duration-base), box-shadow var(--bw-duration-base); }
+.lib-card--wide { grid-column: 1 / -1; }
+.lib-card--hit { border-color: var(--bw-accent); box-shadow: 0 0 0 1px var(--bw-accent); }
+.lib-card > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 14px; border-bottom: 1px solid var(--bw-border); }
+.lib-name { font: 600 14px/1.35 var(--bw-font-sans); color: var(--bw-text-strong); cursor: copy; }
+.lib-name:hover { text-decoration: underline; text-decoration-color: var(--bw-accent); text-underline-offset: 3px; }
+.lib-code { flex-basis: 100%; overflow-wrap: anywhere; }
+.lib-anchor { flex-basis: 100%; font: 11px var(--bw-font-mono); color: var(--bw-text-dim); }
+.lib-body { padding: 18px 14px; overflow-x: auto; }
+
+/* вёрстка образцов — те же классы, что на витрине ui.html и в превью дизайн-системы */
+.line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.line:last-child { margin-bottom: 0; }
+.cap { font: 11px var(--bw-font-mono); color: var(--bw-text-dim); width: 84px; flex: none; }
+.grow { flex: 1; min-width: 0; }
+.frame { border: 1px solid var(--bw-border); border-radius: 8px; overflow: hidden; }
+
+/* основы */
+.lib-color { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; }
+.lib-color > i { height: 64px; border-radius: var(--bw-radius-md); border: 1px solid var(--bw-border-strong); }
+.lib-color dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 2px 10px; margin: 8px 0 0; font: 11px var(--bw-font-mono); }
+.lib-color dl div { display: flex; gap: 6px; }
+.lib-color dt { color: var(--bw-text-dim); }
+.lib-color dd { margin: 0; color: var(--bw-text); }
+.lib-usage { margin: 0; font-size: 12px; line-height: 1.45; color: var(--bw-text-muted); }
+.lib-type { color: var(--bw-text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-size { display: grid; gap: 8px; }
+.lib-value { font: 12px var(--bw-font-mono); color: var(--bw-text); }
+.lib-bar { display: block; height: 16px; background: var(--bw-plate); border-bottom: 3px solid var(--bw-plate-edge); }
+.lib-box { display: block; width: 72px; height: 48px; background: var(--bw-surface-3); border: 1px solid var(--bw-border-strong); }
+.lib-box--shadow { background: var(--bw-surface-2); border-radius: var(--bw-radius-lg); margin: 4px 0 12px; }
+.lib-motion { display: block; width: 160px; height: 16px; border: 1px solid var(--bw-border); cursor: pointer; }
+.lib-motion i { display: block; width: 16px; height: 14px; background: var(--bw-plate); transition-property: transform; transition-duration: inherit; }
+.lib-motion:hover i { transform: translateX(142px); }
+
+/* картинки: логотипы и иллюстрации на чёрном (так они задуманы), значки трея — по пикселям */
+.lib-img { background: #000; border-radius: var(--bw-radius-md); overflow: hidden; }
+.lib-img img { display: block; width: 100%; max-height: 520px; object-fit: contain; }
+.lib-tray { display: flex; align-items: flex-end; gap: 14px; }
+.lib-tray img { display: block; }
+.lib-pixels { image-rendering: pixelated; }
+
+.lib-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; }

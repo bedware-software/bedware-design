@@ -1,0 +1,5 @@
+{
+  "extends": "../packages/ui/tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true, "noEmit": true, "types": [] },
+  "include": ["*.ts", "*.tsx", "../packages/ui/src", "../packages/ui/demo"]
+}

@@ -1,5 +1,7 @@
-// Образцы компонентов. Один набор на два места: страница-витрина ui.html (живые)
-// и превью дизайн-системы (те же образцы, отрисованные в статичный HTML).
+// Образцы компонентов — один источник на три места: страница-витрина ui.html (живые), библиотека
+// компонентов (library/, npm run library) и превью дизайн-системы (статичный HTML).
+// Каждый образец назван: имя по-русски («Кнопка малая»), код («<Button size="sm">») и постоянный
+// якорь «<компонент>.<id>» («Button.sm»). Имена и id не менять без нужды: на них ссылаются в разговорах.
 // Вёрстка образцов — классы .line и .cap, их даёт страница.
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
@@ -38,348 +40,262 @@ const icons = {
   monitor: (s?: number) => svg(<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>, s),
 }
 
-function ButtonDemo() {
-  return (
-    <>
-      <Line cap="обычные"><Button variant="primary">Сохранить</Button><Button>Изменить</Button><Button variant="ghost">Отмена</Button><Button variant="danger">Удалить</Button></Line>
-      <Line cap="с клавишей"><Button variant="primary" keys="↵">Сохранить</Button><Button variant="ghost" keys="esc">Отмена</Button><Button icon={icons.plus(13)}>Добавить</Button><Button variant="danger" icon={icons.trash(13)} keys="d">Удалить</Button></Line>
-      <Line cap="выключены"><Button variant="primary" disabled>Сохранить</Button><Button disabled>Изменить</Button><Button variant="ghost" disabled>Отмена</Button><Button variant="danger" disabled>Удалить</Button></Line>
-      <Line cap="малые · 24"><Button size="sm" variant="primary">Сохранить</Button><Button size="sm">Изменить</Button><Button size="sm" variant="ghost">Отмена</Button><Button size="sm" variant="danger">Удалить</Button><Button size="sm" disabled>Недоступно</Button></Line>
-      <Line cap="тихая красная"><Button>Изменить</Button><Button variant="quiet-danger">Удалить</Button><Button variant="quiet-danger" icon={icons.trash(13)}>Очистить всё</Button><Button size="sm" variant="quiet-danger">Удалить</Button></Line>
-      <Line cap="ссылка"><LinkButton>Вернуть по умолчанию</LinkButton><LinkButton mono>~/Library/Application Support/Runwa</LinkButton><LinkButton disabled>Недоступно</LinkButton></Line>
-    </>
-  )
+/** Образец: одна строка витрины. Имя (`title`) и якорь (`<компонент>.<id>`) постоянные: на них ссылаются в разговорах. */
+export interface Sample {
+  /** Постоянный id внутри компонента, латиницей: якорь образца — `Button.sm`. */
+  id: string
+  /** Имя по-русски, как его называют: «Кнопка малая». */
+  title: string
+  /** Короткая подпись слева на витрине ui.html и в превью дизайн-системы. */
+  cap: string
+  /** Как это пишут в приложении. */
+  code: string
+  Demo: () => ReactNode
+  /** Без строки .line с подписью: образец сам себе вёрстка (панель, меню, диалог). */
+  bare?: boolean
+  /** Только на живых страницах: в статичное превью дизайн-системы не попадает. */
+  live?: boolean
+  /** В библиотеке — на всю ширину. */
+  wide?: boolean
 }
 
-function IconButtonDemo() {
-  const [pinned, setPinned] = useState(true)
-  return (
-    <>
-      <Line cap="28 · обычные"><IconButton label="Изменить">{icons.pencil()}</IconButton><IconButton label="Закрепить" pressed={pinned} onClick={() => setPinned(!pinned)}>{icons.pin()}</IconButton><IconButton label="Удалить" danger>{icons.trash()}</IconButton><IconButton label="Обновить" disabled>{icons.reload()}</IconButton></Line>
-      <Line cap="32 · панель"><span style={{ display: 'inline-flex', gap: 2 }}><IconButton size={32} label="Назад">{icons.back(16)}</IconButton><IconButton size={32} label="Обновить">{icons.reload(16)}</IconButton><IconButton size={32} label="Закрепить" pressed>{icons.pin(16)}</IconButton></span></Line>
-      <Line cap="32 · без рамки, шапка"><span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Button variant="bare" icon={icons.folder(14)}>Work</Button><IconButton bare size={32} label="Назад">{icons.back(16)}</IconButton><IconButton bare size={32} label="Обновить" pressed>{icons.reload(16)}</IconButton><IconButton bare size={32} label="Расширения">{icons.window(16)}<Count>3</Count></IconButton><IconButton bare size={32} label="Обновить" disabled>{icons.reload(16)}</IconButton></span></Line>
-      <Line cap="24 и 20"><IconButton size={24} label="Изменить">{icons.pencil(13)}</IconButton><IconButton size={24} label="Закрыть" danger>{icons.x(13)}</IconButton><IconButton size={20} label="Изменить">{icons.pencil(12)}</IconButton><IconButton size={20} label="Удалить" danger>{icons.trash(12)}</IconButton></Line>
-      <Line cap="в строке"><span className="bw-row__title" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>ktalk.exe <IconButton label="Убрать из списка" danger>{icons.x()}</IconButton></span></Line>
-    </>
-  )
-}
+const s = (id: string, title: string, cap: string, code: string, Demo: () => ReactNode, more: Partial<Sample> = {}): Sample => ({ id, title, cap, code, Demo, ...more })
+const bare = (id: string, title: string, code: string, Demo: () => ReactNode, more: Partial<Sample> = {}): Sample => s(id, title, '', code, Demo, { bare: true, ...more })
 
-function CheckboxDemo() {
-  const [a, setA] = useState(true)
-  const [b, setB] = useState<boolean | 'mixed'>('mixed')
-  return (
-    <>
-      <Line cap="состояния"><Checkbox aria-label="Выключен" checked={false} onChange={() => {}} /><Checkbox aria-label="Включён" checked onChange={() => {}} /><Checkbox aria-label="Частично" checked="mixed" onChange={() => {}} /></Line>
-      <Line cap="недоступен"><Checkbox aria-label="Недоступен" checked={false} onChange={() => {}} disabled /><Checkbox aria-label="Недоступен, включён" checked onChange={() => {}} disabled /></Line>
-      <Line cap="с подписью"><Checkbox checked={a} onChange={setA} label="Запускать при входе" description="Стартовать вместе с системой." /></Line>
-      <Line cap="частично"><Checkbox checked={b} onChange={setB} label="Все модули" /></Line>
-      <Line cap="подпись"><div><Label description="Что показывать в списке окон.">Порядок окон</Label><Segmented size="sm" label="Порядок окон" value="recent" onChange={() => {}} options={[{ value: 'recent', label: 'Недавние' }, { value: 'name', label: 'По имени' }]} /><HelpText>Подсказка под формой целиком.</HelpText><HelpText error>Ошибка формы целиком.</HelpText></div></Line>
-    </>
-  )
-}
+// ——— Кнопки ———
 
-function TextareaDemo() {
-  const [text, setText] = useState('- keys: [e]\n  shell: open ~')
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <Line cap="обычное"><Textarea placeholder="Заметка к команде" className="grow" /></Line>
-      <Line cap="моно"><Textarea mono value={text} onChange={(e) => setText(e.target.value)} className="grow" /></Line>
-      <Line cap="ошибка"><Textarea mono invalid defaultValue={'- keys: [capslok]'} className="grow" /></Line>
-      <Line cap="выключено"><Textarea disabled defaultValue="Недоступно" className="grow" /></Line>
-    </div>
-  )
-}
+const buttonSamples: Sample[] = [
+  s('variants', 'Кнопки: основная, вторичная, текстовая, опасная', 'обычные', '<Button variant="primary" | (вторичная — без variant) | "ghost" | "danger">',
+    () => <><Button variant="primary">Сохранить</Button><Button>Изменить</Button><Button variant="ghost">Отмена</Button><Button variant="danger">Удалить</Button></>),
+  s('keys', 'Кнопка с клавишей и со значком', 'с клавишей', '<Button keys="↵"> · <Button icon={…}>',
+    () => <><Button variant="primary" keys="↵">Сохранить</Button><Button variant="ghost" keys="esc">Отмена</Button><Button icon={icons.plus(13)}>Добавить</Button><Button variant="danger" icon={icons.trash(13)} keys="d">Удалить</Button></>),
+  s('disabled', 'Кнопка выключенная', 'выключены', '<Button disabled>',
+    () => <><Button variant="primary" disabled>Сохранить</Button><Button disabled>Изменить</Button><Button variant="ghost" disabled>Отмена</Button><Button variant="danger" disabled>Удалить</Button></>),
+  s('sm', 'Кнопка малая', 'малые · 24', '<Button size="sm">',
+    () => <><Button size="sm" variant="primary">Сохранить</Button><Button size="sm">Изменить</Button><Button size="sm" variant="ghost">Отмена</Button><Button size="sm" variant="danger">Удалить</Button><Button size="sm" disabled>Недоступно</Button></>),
+  s('quiet-danger', 'Кнопка тихая красная', 'тихая красная', '<Button variant="quiet-danger">',
+    () => <><Button>Изменить</Button><Button variant="quiet-danger">Удалить</Button><Button variant="quiet-danger" icon={icons.trash(13)}>Очистить всё</Button><Button size="sm" variant="quiet-danger">Удалить</Button></>),
+  s('link', 'Кнопка-ссылка', 'ссылка', '<LinkButton> · <LinkButton mono>',
+    () => <><LinkButton>Вернуть по умолчанию</LinkButton><LinkButton mono>~/Library/Application Support/Runwa</LinkButton><LinkButton disabled>Недоступно</LinkButton></>),
+]
 
-function ColorHotkeyDemo() {
-  const [color, setColor] = useState('#ffde5d')
-  const [rec, setRec] = useState(false)
-  return (
-    <>
-      <Line cap="цвет"><ColorField value={color} onChange={setColor} boxClassName="grow" aria-label="Цвет" /><ColorField value="#ffde" onChange={() => {}} boxClassName="grow" aria-label="Цвет с ошибкой" /></Line>
-      <Line cap="сочетание"><HotkeyButton emptyLabel="Задать…" /><HotkeyButton keys={['⌥', 'Space']} setLabel="Изменить" /></Line>
-      <Line cap="запись"><HotkeyButton recording recordingLabel="Нажмите сочетание…" /><HotkeyButton invalid keys={['⌘', 'Q']} invalidLabel="Занято" /></Line>
-      <Line cap="живое"><HotkeyButton keys={['⌥', 'Space']} recording={rec} onClick={() => setRec(!rec)} setLabel="Изменить" recordingLabel="Нажмите сочетание…" /><IconButton label="Очистить" danger>{icons.x()}</IconButton></Line>
-    </>
-  )
-}
+const iconButtonSamples: Sample[] = [
+  s('md', 'Кнопка-значок обычная', '28 · обычные', '<IconButton label="…"> · pressed · danger · disabled', () => {
+    const [pinned, setPinned] = useState(true)
+    return <><IconButton label="Изменить">{icons.pencil()}</IconButton><IconButton label="Закрепить" pressed={pinned} onClick={() => setPinned(!pinned)}>{icons.pin()}</IconButton><IconButton label="Удалить" danger>{icons.trash()}</IconButton><IconButton label="Обновить" disabled>{icons.reload()}</IconButton></>
+  }),
+  s('panel', 'Кнопка-значок панели', '32 · панель', '<IconButton size={32}>',
+    () => <span style={{ display: 'inline-flex', gap: 2 }}><IconButton size={32} label="Назад">{icons.back(16)}</IconButton><IconButton size={32} label="Обновить">{icons.reload(16)}</IconButton><IconButton size={32} label="Закрепить" pressed>{icons.pin(16)}</IconButton></span>),
+  s('bare', 'Кнопка шапки без рамки', '32 · без рамки, шапка', '<IconButton bare size={32}> · <Button variant="bare">',
+    () => <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Button variant="bare" icon={icons.folder(14)}>Work</Button><IconButton bare size={32} label="Назад">{icons.back(16)}</IconButton><IconButton bare size={32} label="Обновить" pressed>{icons.reload(16)}</IconButton><IconButton bare size={32} label="Расширения">{icons.window(16)}<Count>3</Count></IconButton><IconButton bare size={32} label="Обновить" disabled>{icons.reload(16)}</IconButton></span>),
+  s('sm', 'Кнопка-значок малая', '24 и 20', '<IconButton size={24}> · <IconButton size={20}>',
+    () => <><IconButton size={24} label="Изменить">{icons.pencil(13)}</IconButton><IconButton size={24} label="Закрыть" danger>{icons.x(13)}</IconButton><IconButton size={20} label="Изменить">{icons.pencil(12)}</IconButton><IconButton size={20} label="Удалить" danger>{icons.trash(12)}</IconButton></>),
+  s('in-row', 'Кнопка-значок в строке', 'в строке', '<IconButton danger label="Убрать из списка">',
+    () => <span className="bw-row__title" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>ktalk.exe <IconButton label="Убрать из списка" danger>{icons.x()}</IconButton></span>),
+]
 
-function SliderDemo() {
-  const [a, setA] = useState(40)
-  const [b, setB] = useState(1.25)
-  return (
-    <>
-      <Line cap="обычный"><Slider label="Яркость" value={a} onChange={setA} mark={50} onDoubleClick={() => setA(50)} title="Двойной щелчок — вернуть по умолчанию" /><span className="cap" style={{ width: 'auto' }}>{a}%</span></Line>
-      <Line cap="с шагом"><Slider label="Свечение" min={0} max={2} step={0.25} value={b} onChange={setB} mark={1} boxClassName="grow" /><span className="cap" style={{ width: 'auto' }}>{b.toFixed(2)}×</span></Line>
-      <Line cap="недоступен"><Slider label="Недоступно" value={60} onChange={() => {}} disabled /></Line>
-      <Line cap="прогресс"><Progress label="Загрузка" value={40} style={{ width: 220 }} /><Progress label="Готово" value={100} style={{ width: 120 }} /></Line>
-      <Line cap="пауза"><Progress label="Загрузка на паузе" value={40} paused style={{ width: 220 }} /></Line>
-      <Line cap="ошибка"><Progress label="Ошибка загрузки" value={65} error style={{ width: 220 }} /></Line>
-      <Line cap="неизвестно"><Progress label="Подготовка" style={{ width: 220 }} /></Line>
-    </>
-  )
-}
+// ——— Поля и выбор ———
 
-const GROUP_COLORS = ['#7AAFAF', '#9C9C9C', '#5681B8', '#D08866', '#C4A140', '#B488C9', '#8E81C9', '#BD5E94', '#7FB87F', '#D6A87F', '#C46161', '#7FA8D6']
+const fieldSamples: Sample[] = [
+  s('empty', 'Поле пустое', 'пустое', '<InputField placeholder="…">', () => <InputField placeholder="например, ktalk.exe" boxClassName="grow" />),
+  s('mono', 'Поле моноширинное', 'моно', '<InputField mono>', () => <InputField mono defaultValue="ktalk.exe" boxClassName="grow" />),
+  s('error', 'Поле с ошибкой', 'ошибка', '<Field label="…" error="…">', () => {
+    const [name, setName] = useState('Открыть проект')
+    return <div className="grow"><Field label="Название" value={name} onChange={(e) => setName(e.target.value)} error={name.trim() === 'Открыть проект' ? 'Команда с таким названием уже есть.' : undefined} /></div>
+  }),
+  s('disabled', 'Поле выключенное', 'выключено', '<InputField disabled>', () => <InputField defaultValue="недоступно" disabled boxClassName="grow" />),
+  s('sm', 'Поле малое, поиск', '32 · поиск', '<InputField size="sm" leading={…} trailing={<Kbd on="field">}>',
+    () => <InputField size="sm" placeholder="Поиск на странице" leading={icons.search()} trailing={<Kbd on="field">/</Kbd>} boxClassName="grow" />),
+  s('md', 'Поле обычное, форма', '36 · форма', '<InputField>', () => <InputField placeholder="Обычное поле" boxClassName="grow" />),
+  s('lg', 'Поле большое, палитра', '40 · палитра', '<InputField size="lg">',
+    () => <InputField size="lg" placeholder="Введите команду…" leading={icons.command(16)} trailing={<><Kbd on="field">⌘</Kbd><Kbd on="field">K</Kbd></>} boxClassName="grow" />),
+]
 
-function MarksDemo() {
-  const [color, setColor] = useState(4)
-  return (
-    <>
-      <Line cap="счётчик"><IconButton size={32} label="Расширения">{icons.window(16)}<Count>3</Count></IconButton><IconButton size={32} label="Расширения">{icons.window(16)}<Count>12</Count></IconButton><IconButton size={32} label="Загрузки">{icons.folder(16)}<Count tone="success">✓</Count></IconButton><IconButton size={32} label="Загрузки">{icons.folder(16)}<Count tone="muted">2</Count></IconButton><Count tone="error">!</Count></Line>
-      <Line cap="значок"><IconPlate size="sm">{icons.gear(16)}</IconPlate><IconPlate>{icons.keys(18)}</IconPlate><IconPlate tone="error">{icons.alert(18)}</IconPlate><IconPlate tone="neutral">{icons.folder(18)}</IconPlate><IconPlate size="lg" tone="error">{icons.alert(26)}</IconPlate></Line>
-      <Line cap="цвета"><span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, width: 150 }}>{GROUP_COLORS.map((c, i) => <ColorSwatch key={c} color={c} label={c} selected={color === i} onClick={() => setColor(i)} />)}</span></Line>
-      <Line cap="точки"><span style={{ display: 'grid', gap: 4, font: '12px/16px var(--bw-font-sans)' }}>{['Читать историю', 'Менять вкладки'].map((t) => <span key={t} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Dot />{t}</span>)}</span><Kbd style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Dot size="md" tone="accent" />CMD</Kbd></Line>
-      <Line cap="прокрутка"><div className="bw-scrollbars frame" style={{ width: 200, height: 96, overflowY: 'scroll', padding: '6px 10px', font: '12px/20px var(--bw-font-sans)', color: 'var(--bw-text-muted)' }}>{['Работа', 'Личное', 'Учёба', 'Архив', 'Черновики', 'Заметки', 'Проекты', 'Прочее'].map((t) => <div key={t}>{t}</div>)}</div></Line>
-    </>
-  )
-}
+const textareaSamples: Sample[] = [
+  s('plain', 'Многострочное поле обычное', 'обычное', '<Textarea>', () => <Textarea placeholder="Заметка к команде" className="grow" />),
+  s('mono', 'Многострочное поле моноширинное', 'моно', '<Textarea mono>', () => {
+    const [text, setText] = useState('- keys: [e]\n  shell: open ~')
+    return <Textarea mono value={text} onChange={(e) => setText(e.target.value)} className="grow" />
+  }),
+  s('error', 'Многострочное поле с ошибкой', 'ошибка', '<Textarea invalid>', () => <Textarea mono invalid defaultValue={'- keys: [capslok]'} className="grow" />),
+  s('disabled', 'Многострочное поле выключенное', 'выключено', '<Textarea disabled>', () => <Textarea disabled defaultValue="Недоступно" className="grow" />),
+]
 
-function ToastDemo() {
-  const mic = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="1" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-  const looks = [['plate', 'пластина'], ['bar', 'полоса'], ['tag', 'ярлык'], ['line', 'черта']] as const
-  return (
-    <div style={{ display: 'grid', gap: 18 }}>
-      {looks.map(([look, cap]) => (
-        <Line key={look} cap={cap}>
-          <Toast look={look}>Work · Coding</Toast>
-          <Toast look={look} icon={mic} state="recording">Listening…</Toast>
-          <Toast look={look} state="waiting">Transcribing…</Toast>
-          <Toast look={look} title="Сборка">Готово за 74 с</Toast>
-          <Toast look={look} tone="success" title="Keyboard Remap">Rules reloaded</Toast>
-          <Toast look={look} tone="error" title="Groq">No API key</Toast>
-        </Line>
-      ))}
-    </div>
-  )
-}
+const checkboxSamples: Sample[] = [
+  s('states', 'Флажок: выключен, включён, частично', 'состояния', '<Checkbox checked={false | true | "mixed"}>',
+    () => <><Checkbox aria-label="Выключен" checked={false} onChange={() => {}} /><Checkbox aria-label="Включён" checked onChange={() => {}} /><Checkbox aria-label="Частично" checked="mixed" onChange={() => {}} /></>),
+  s('disabled', 'Флажок недоступный', 'недоступен', '<Checkbox disabled>',
+    () => <><Checkbox aria-label="Недоступен" checked={false} onChange={() => {}} disabled /><Checkbox aria-label="Недоступен, включён" checked onChange={() => {}} disabled /></>),
+  s('label', 'Флажок с подписью', 'с подписью', '<Checkbox label="…" description="…">', () => {
+    const [a, setA] = useState(true)
+    return <Checkbox checked={a} onChange={setA} label="Запускать при входе" description="Стартовать вместе с системой." />
+  }),
+  s('mixed', 'Флажок «частично»', 'частично', '<Checkbox checked="mixed">', () => {
+    const [b, setB] = useState<boolean | 'mixed'>('mixed')
+    return <Checkbox checked={b} onChange={setB} label="Все модули" />
+  }),
+  s('caption', 'Подпись к настройке и строка под формой', 'подпись', '<Label description="…"> · <HelpText> · <HelpText error>',
+    () => <div><Label description="Что показывать в списке окон.">Порядок окон</Label><Segmented size="sm" label="Порядок окон" value="recent" onChange={() => {}} options={[{ value: 'recent', label: 'Недавние' }, { value: 'name', label: 'По имени' }]} /><HelpText>Подсказка под формой целиком.</HelpText><HelpText error>Ошибка формы целиком.</HelpText></div>),
+]
 
-function OverrideNoteDemo() {
-  const shield = svg(<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z" />, 16)
-  return (
-    <Panel style={{ maxWidth: 560 }}>
-      <PanelRow title="Use Vimperium password manager" description="Save and fill passwords for websites.">
-        <Switch checked={false} onChange={() => {}} label="Use Vimperium password manager" disabled />
-        <OverrideNote by="extension" icon={shield} action={<Button size="sm">Manage</Button>}>Bitwarden</OverrideNote>
-      </PanelRow>
-      <PanelRow title="Offer to save passwords" description="Ask after a website sign-in or password change.">
-        <Switch checked onChange={() => {}} label="Offer to save passwords" disabled />
-        <OverrideNote by="extension" icon={shield}>Bitwarden</OverrideNote>
-      </PanelRow>
-      <PanelRow title="Open palette" description="Shows the command palette over any window.">
-        <span style={{ display: 'inline-flex', gap: 4 }}><Kbd>Alt</Kbd><Kbd>Space</Kbd></span>
-        <OverrideNote by="remapper"><Kbd>Left Shift</Kbd>tap</OverrideNote>
-      </PanelRow>
-    </Panel>
-  )
-}
+const choiceSamples: Sample[] = [
+  bare('cards', 'Карточки-выбор', '<ChoiceCards options={[{ value, title, description, disabled }]}>', () => {
+    const [mode, setMode] = useState('sun')
+    return (
+      <ChoiceCards label="Режим тёмной темы" value={mode} onChange={setMode} style={{ maxWidth: 560 }} options={[
+        { value: 'time', title: 'По расписанию', description: 'С 21:00 до 7:00' },
+        { value: 'sun', title: 'По солнцу', description: 'От заката до рассвета' },
+        { value: 'manual', title: 'Вручную', description: 'Только по клавише' },
+        { value: 'off', title: 'Недоступно', description: 'Нет разрешения', disabled: true },
+      ]} />
+    )
+  }, { wide: true }),
+]
 
-function NoticeDemo() {
-  return (
-    <div style={{ maxWidth: 480, display: 'grid', gap: 12 }}>
-      <Notice icon={icons.alert(15)} title="Не удалось прочитать правила">Строка 14: неизвестная клавиша «capslok».</Notice>
-      <Notice tone="warning" icon={icons.alert(15)} title="Нужно разрешение" side={<Button size="sm">Открыть настройки</Button>}>Разрешите Runwa управлять компьютером.</Notice>
-      <Panel>
-        <PanelRow title="Список исключений" description="Окна этих приложений не показываются." />
-        <Notice flush icon={icons.alert(15)} side={<Button size="sm">Повторить</Button>}>Не удалось сохранить список.</Notice>
-      </Panel>
-    </div>
-  )
-}
+const colorHotkeySamples: Sample[] = [
+  s('color', 'Поле цвета', 'цвет', '<ColorField value="#ffde5d">', () => {
+    const [color, setColor] = useState('#ffde5d')
+    return <><ColorField value={color} onChange={setColor} boxClassName="grow" aria-label="Цвет" /><ColorField value="#ffde" onChange={() => {}} boxClassName="grow" aria-label="Цвет с ошибкой" /></>
+  }),
+  s('hotkey', 'Кнопка сочетания клавиш', 'сочетание', '<HotkeyButton keys={["⌥", "Space"]}>',
+    () => <><HotkeyButton emptyLabel="Задать…" /><HotkeyButton keys={['⌥', 'Space']} setLabel="Изменить" /></>),
+  s('recording', 'Кнопка сочетания: запись и занято', 'запись', '<HotkeyButton recording> · <HotkeyButton invalid>',
+    () => <><HotkeyButton recording recordingLabel="Нажмите сочетание…" /><HotkeyButton invalid keys={['⌘', 'Q']} invalidLabel="Занято" /></>),
+  s('live', 'Кнопка сочетания живая', 'живое', '<HotkeyButton recording={…} onClick={…}>', () => {
+    const [rec, setRec] = useState(false)
+    return <><HotkeyButton keys={['⌥', 'Space']} recording={rec} onClick={() => setRec(!rec)} setLabel="Изменить" recordingLabel="Нажмите сочетание…" /><IconButton label="Очистить" danger>{icons.x()}</IconButton></>
+  }),
+]
 
-function SectionDemo() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <PageHeader number="03" title="Оформление" description="Тема, фон светлой темы и вид режима Vim." />
-      <SectionTitle title="Переключение окон" description="Какие окна показывать и в каком порядке." />
-      <Panel><PanelRow title="Только текущий рабочий стол" description="Окна с других столов скрыты."><Switch checked onChange={() => {}} label="Только текущий рабочий стол" /></PanelRow></Panel>
-      <SectionTitle level={2} title="Исключения" side={<Button size="sm" icon={icons.plus(12)}>Добавить</Button>} style={{ marginTop: 20 }} />
-      <Panel><PanelRow title="ktalk.exe"><IconButton label="Убрать" danger>{icons.x()}</IconButton></PanelRow></Panel>
-      <SectionTitle danger title="Опасная зона" description="Эти действия нельзя отменить." style={{ marginTop: 20 }} />
-    </div>
-  )
-}
-
-function ChoiceDemo() {
-  const [mode, setMode] = useState('sun')
-  return (
-    <ChoiceCards label="Режим тёмной темы" value={mode} onChange={setMode} style={{ maxWidth: 560 }} options={[
-      { value: 'time', title: 'По расписанию', description: 'С 21:00 до 7:00' },
-      { value: 'sun', title: 'По солнцу', description: 'От заката до рассвета' },
-      { value: 'manual', title: 'Вручную', description: 'Только по клавише' },
-      { value: 'off', title: 'Недоступно', description: 'Нет разрешения', disabled: true },
-    ]} />
-  )
-}
-
-function NavDemo() {
-  const [at, setAt] = useState('windows')
-  const [on, setOn] = useState<Record<string, boolean>>({ windows: true, keys: false })
-  const sw = (id: string) => <Switch size="xs" checked={on[id]} onChange={(v) => setOn({ ...on, [id]: v })} onClick={(e) => e.stopPropagation()} label="Модуль включён" />
-  return (
-    <Nav style={{ width: 220 }} aria-label="Разделы настроек">
-      <NavGroup>Общее</NavGroup>
-      <NavItem icon={icons.gear()} current={at === 'general'} onClick={() => setAt('general')}>Основные</NavItem>
-      <NavItem icon={icons.moon()} current={at === 'look'} onClick={() => setAt('look')}>Оформление</NavItem>
-      <NavGroup>Модули</NavGroup>
-      <NavItem icon={icons.window()} current={at === 'windows'} onClick={() => setAt('windows')} side={sw('windows')}>Переключение окон</NavItem>
-      <NavItem icon={icons.keys()} current={at === 'keys'} onClick={() => setAt('keys')} side={sw('keys')} off={!on.keys}>Клавиатура</NavItem>
-    </Nav>
-  )
-}
-
-function TooltipDemo() {
-  return (
-    <>
-      <Line cap="вид"><Tip keys={['r']}>Обновить страницу</Tip><Tip>Закрепить вкладку</Tip></Line>
-      <Line cap="длинная"><Tip style={{ whiteSpace: 'normal' }}>Окна этого приложения не показываются в переключателе, пока оно в списке исключений.</Tip></Line>
-      <Line cap="живая"><Tooltip content="Обновить страницу" keys={['r']}><IconButton label="Обновить" title="">{icons.reload()}</IconButton></Tooltip><Tooltip content="Сверху, если есть место" side="top"><Button>Наведите</Button></Tooltip></Line>
-    </>
-  )
-}
-
-function ListRowDemo() {
-  const [at, setAt] = useState(1)
-  const rows = [
-    { icon: icons.window(16), label: 'bedware — пакет компонентов', note: 'localhost' },
-    { icon: icons.folder(16), label: 'Загрузки', note: '12 файлов' },
-    { icon: icons.terminal(16), label: 'Очень длинное название вкладки, которое не помещается в строку', note: 'вчера' },
-  ]
-  return (
-    <div className="bw-menu" role="listbox" aria-label="Список" style={{ width: 340 }}>
-      <GroupTitle>Вкладки</GroupTitle>
-      {rows.map((row, i) => <ListRow key={row.label} icon={row.icon} note={row.note} selected={at === i} onClick={() => setAt(i)}>{row.label}</ListRow>)}
-      <GroupTitle>Команды</GroupTitle>
-      <ListRow icon={icons.command(16)} side={<IconButton size={24} label="Убрать" danger>{icons.x(13)}</IconButton>}>Открыть проект</ListRow>
-    </div>
-  )
-}
-
-function FormDialogDemo() {
-  const nothing = () => {}
-  return (
-    <div className="line" style={{ alignItems: 'flex-start' }}>
-      <FormDialog open placement="inline" width={380} title="Новая команда" description="Команды пользователя" onSubmit={nothing} onCancel={nothing}
-        actions={<><Button variant="ghost">Отмена</Button><Button variant="primary" type="submit" keys="↵">Создать</Button></>}
-        hints={<><Hint label="Создать" keys={['↵']} /><Hint label="Отмена" keys={['Esc']} /></>}>
-        <Field label="Название" defaultValue="Открыть проект" />
-        <Field label="Команда" mono defaultValue="code ~/Development" />
-      </FormDialog>
-      <FormDialog open placement="inline" width={380} mark="@" title="Алиас" description="Терминал" note="Такой алиас уже есть" noteError onSubmit={nothing} onCancel={nothing}
-        actions={<><Button variant="ghost">Отмена</Button><Button variant="primary" type="submit" disabled>Сохранить</Button></>}>
-        <Field label="Короткое имя" mono defaultValue="term" invalid />
-      </FormDialog>
-    </div>
-  )
-}
-
-function FieldDemo() {
-  const [name, setName] = useState('Открыть проект')
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <Line cap="пустое"><InputField placeholder="например, ktalk.exe" boxClassName="grow" /></Line>
-      <Line cap="моно"><InputField mono defaultValue="ktalk.exe" boxClassName="grow" /></Line>
-      <Line cap="ошибка"><div className="grow"><Field label="Название" value={name} onChange={(e) => setName(e.target.value)} error={name.trim() === 'Открыть проект' ? 'Команда с таким названием уже есть.' : undefined} /></div></Line>
-      <Line cap="выключено"><InputField defaultValue="недоступно" disabled boxClassName="grow" /></Line>
-      <Line cap="32 · поиск"><InputField size="sm" placeholder="Поиск на странице" leading={icons.search()} trailing={<Kbd on="field">/</Kbd>} boxClassName="grow" /></Line>
-      <Line cap="36 · форма"><InputField placeholder="Обычное поле" boxClassName="grow" /></Line>
-      <Line cap="40 · палитра"><InputField size="lg" placeholder="Введите команду…" leading={icons.command(16)} trailing={<><Kbd on="field">⌘</Kbd><Kbd on="field">K</Kbd></>} boxClassName="grow" /></Line>
-    </div>
-  )
-}
-
-function PanelDemo() {
-  const [on, setOn] = useState(true)
-  const [selected, setSelected] = useState(1)
-  return (
-    <Panel style={{ maxWidth: 520 }}>
-      <PanelHeader number="01" title="Запуск" description="Как приложение стартует вместе с системой." />
-      <PanelRow title="Запускать при входе" description="Стартовать автоматически." selected={selected === 0} onClick={() => setSelected(0)}>
-        <Switch checked={on} onChange={setOn} label="Запускать при входе" />
-      </PanelRow>
-      <PanelRow title={<>Выбранная строка <Tag>new</Tag></>} description="Так выглядит выделение в списке." selected={selected === 1} onClick={() => setSelected(1)}>
-        <Button>Изменить</Button>
-      </PanelRow>
-      <PanelRow title="Разрешение" description="Статус показывает бейдж." selected={selected === 2} onClick={() => setSelected(2)}>
-        <Badge tone="success">выдано</Badge>
-      </PanelRow>
-      <PanelFooter><Button variant="danger" style={{ marginRight: 'auto' }}>Удалить</Button><Button variant="ghost" keys="esc">Отмена</Button><Button variant="primary" keys="↵">Сохранить</Button></PanelFooter>
-    </Panel>
-  )
-}
-
-function TagDemo() {
-  return <Line cap="метки"><Tag>new</Tag><Tag>beta</Tag><Tag>v1.4</Tag><Tag straight>global</Tag><span className="bw-row__title">Палитра команд <Tag>new</Tag></span></Line>
-}
-
-function BadgeDemo() {
-  return (
-    <>
-      <Line cap="тона"><Badge>local</Badge><Badge tone="accent">global</Badge><Badge tone="success">granted</Badge><Badge tone="warning">overridden</Badge><Badge tone="error">not granted</Badge></Line>
-      <Line cap="в строке"><span className="bw-row__title" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>Открыть палитру <Badge tone="accent">global</Badge></span></Line>
-      <Line cap="как написано"><Badge plain>it-search</Badge><Badge plain tone="accent">open_module</Badge></Line>
-    </>
-  )
-}
-
-function SwitchDemo() {
-  const [a, setA] = useState(true)
-  const [b, setB] = useState(false)
-  const [c, setC] = useState(true)
-  const [d, setD] = useState(false)
-  return (
-    <>
-      <Line cap="28×16"><Switch size="xs" checked={a} onChange={setA} label="Включён, малый" /><Switch size="xs" checked={b} onChange={setB} label="Выключен, малый" /></Line>
-      <Line cap="36×20"><Switch checked={a} onChange={setA} label="Включён" /><Switch checked={b} onChange={setB} label="Выключен" /></Line>
-      <Line cap="44×24"><Switch size="md" checked={c} onChange={setC} label="Включён, большой" /><Switch size="md" checked={d} onChange={setD} label="Выключен, большой" /></Line>
-      <Line cap="недоступен"><Switch checked onChange={() => {}} label="Недоступен, включён" disabled /><Switch checked={false} onChange={() => {}} label="Недоступен, выключен" disabled /></Line>
-    </>
-  )
-}
-
-function KbdDemo() {
-  return (
-    <>
-      <Line cap="обычные"><Kbd>esc</Kbd><Kbd>↵</Kbd><Kbd>⌘</Kbd><Kbd>K</Kbd><Kbd>Ctrl</Kbd><Kbd>gg</Kbd></Line>
-      <Line cap="на поле"><InputField size="sm" placeholder="Поиск" trailing={<Kbd on="field">/</Kbd>} boxClassName="grow" /></Line>
-      <Line cap="на кнопке"><Button variant="primary" keys="↵">Сохранить</Button><Button keys={['⌘', 'S']}>Сохранить как</Button><Button variant="danger" keys="d">Удалить</Button></Line>
-      <Line cap="полоса"><div className="grow frame"><HintBar><Hint label="Открыть" keys={['↵']} /><Hint label="Вниз / вверх" keys={['j', 'k']} /><Hint label="Закрыть" keys={['Esc']} /><Hint label="Все клавиши" keys={['?']} /></HintBar></div></Line>
-    </>
-  )
-}
-
-function SegmentedDemo() {
-  const [theme, setTheme] = useState('dark')
-  const [density, setDensity] = useState('normal')
-  const [engine, setEngine] = useState('ddg')
-  return (
-    <>
-      <Line cap="текст"><Segmented label="Плотность" value={density} onChange={setDensity} options={[{ value: 'compact', label: 'Плотно' }, { value: 'normal', label: 'Обычно' }, { value: 'roomy', label: 'Свободно' }]} /></Line>
-      <Line cap="со значком"><Segmented label="Тема" value={theme} onChange={setTheme} options={[{ value: 'dark', label: 'Тёмная', icon: icons.moon() }, { value: 'light', label: 'Светлая', icon: icons.sun() }, { value: 'system', label: 'Как в системе', icon: icons.monitor() }]} /></Line>
-      <Line cap="малые · 28"><Segmented size="sm" label="Сортировка" value={density} onChange={setDensity} options={[{ value: 'compact', label: 'Имя' }, { value: 'normal', label: 'Дата' }, { value: 'roomy', label: 'Размер' }]} /></Line>
-      <Line cap="с переносом"><div style={{ maxWidth: 300 }}><Segmented wrap label="Поиск" value={engine} onChange={setEngine} options={['ddg:DuckDuckGo', 'google:Google', 'kagi:Kagi', 'brave:Brave', 'yandex:Яндекс'].map((s) => ({ value: s.split(':')[0], label: s.split(':')[1] }))} /></div></Line>
-    </>
-  )
-}
+const sliderSamples: Sample[] = [
+  s('plain', 'Ползунок', 'обычный', '<Slider mark={50}>', () => {
+    const [a, setA] = useState(40)
+    return <><Slider label="Яркость" value={a} onChange={setA} mark={50} onDoubleClick={() => setA(50)} title="Двойной щелчок — вернуть по умолчанию" /><span className="cap" style={{ width: 'auto' }}>{a}%</span></>
+  }),
+  s('step', 'Ползунок с шагом', 'с шагом', '<Slider min={0} max={2} step={0.25}>', () => {
+    const [b, setB] = useState(1.25)
+    return <><Slider label="Свечение" min={0} max={2} step={0.25} value={b} onChange={setB} mark={1} boxClassName="grow" /><span className="cap" style={{ width: 'auto' }}>{b.toFixed(2)}×</span></>
+  }),
+  s('disabled', 'Ползунок недоступный', 'недоступен', '<Slider disabled>', () => <Slider label="Недоступно" value={60} onChange={() => {}} disabled />),
+  s('progress', 'Полоса прогресса', 'прогресс', '<Progress value={40}>',
+    () => <><Progress label="Загрузка" value={40} style={{ width: 220 }} /><Progress label="Готово" value={100} style={{ width: 120 }} /></>),
+  s('paused', 'Полоса прогресса на паузе', 'пауза', '<Progress paused>', () => <Progress label="Загрузка на паузе" value={40} paused style={{ width: 220 }} />),
+  s('error', 'Полоса прогресса с ошибкой', 'ошибка', '<Progress error>', () => <Progress label="Ошибка загрузки" value={65} error style={{ width: 220 }} />),
+  s('unknown', 'Полоса прогресса без доли', 'неизвестно', '<Progress> (без value)', () => <Progress label="Подготовка" style={{ width: 220 }} />),
+]
 
 const ENGINES = [
   { value: 'ddg', label: 'DuckDuckGo' }, { value: 'google', label: 'Google' }, { value: 'kagi', label: 'Kagi' },
   { value: 'brave', label: 'Brave Search' }, { value: 'bing', label: 'Bing', disabled: true }, { value: 'yandex', label: 'Яндекс' },
 ]
 
-function SelectDemo() {
-  const [engine, setEngine] = useState('ddg')
-  return (
-    <>
-      <Line cap="закрыт"><Select label="Поисковая система" value={engine} onChange={setEngine} options={ENGINES} style={{ width: 200 }} /><Select label="Недоступно" value="ddg" onChange={() => {}} options={ENGINES} disabled style={{ width: 160 }} /></Line>
-      <Line cap="открыт"><SelectList label="Поисковая система" options={ENGINES} value={engine} active={ENGINES.findIndex((o) => o.value === engine)} onPick={(i) => { if (!ENGINES[i].disabled) setEngine(ENGINES[i].value) }} style={{ position: 'static', zIndex: 'auto', width: 200 }} /></Line>
-    </>
-  )
-}
+const selectSamples: Sample[] = [
+  s('closed', 'Выпадающий список закрытый', 'закрыт', '<Select options={…}> · <Select disabled>', () => {
+    const [engine, setEngine] = useState('ddg')
+    return <><Select label="Поисковая система" value={engine} onChange={setEngine} options={ENGINES} style={{ width: 200 }} /><Select label="Недоступно" value="ddg" onChange={() => {}} options={ENGINES} disabled style={{ width: 160 }} /></>
+  }),
+  s('open', 'Выпадающий список открытый', 'открыт', '<SelectList options={…} active={…}>', () => {
+    const [engine, setEngine] = useState('ddg')
+    return <SelectList label="Поисковая система" options={ENGINES} value={engine} active={ENGINES.findIndex((o) => o.value === engine)} onPick={(i) => { if (!ENGINES[i].disabled) setEngine(ENGINES[i].value) }} style={{ position: 'static', zIndex: 'auto', width: 200 }} />
+  }),
+]
 
-function MenuDemo() {
-  const [at, setAt] = useState(0)
-  return (
-    <div className="line" style={{ alignItems: 'flex-start' }}>
+const segmentedSamples: Sample[] = [
+  s('text', 'Сегменты', 'текст', '<Segmented options={[{ value, label }]}>', () => {
+    const [density, setDensity] = useState('normal')
+    return <Segmented label="Плотность" value={density} onChange={setDensity} options={[{ value: 'compact', label: 'Плотно' }, { value: 'normal', label: 'Обычно' }, { value: 'roomy', label: 'Свободно' }]} />
+  }),
+  s('icons', 'Сегменты со значками', 'со значком', '<Segmented options={[{ value, label, icon }]}>', () => {
+    const [theme, setTheme] = useState('dark')
+    return <Segmented label="Тема" value={theme} onChange={setTheme} options={[{ value: 'dark', label: 'Тёмная', icon: icons.moon() }, { value: 'light', label: 'Светлая', icon: icons.sun() }, { value: 'system', label: 'Как в системе', icon: icons.monitor() }]} />
+  }),
+  s('sm', 'Сегменты малые', 'малые · 28', '<Segmented size="sm">', () => {
+    const [density, setDensity] = useState('normal')
+    return <Segmented size="sm" label="Сортировка" value={density} onChange={setDensity} options={[{ value: 'compact', label: 'Имя' }, { value: 'normal', label: 'Дата' }, { value: 'roomy', label: 'Размер' }]} />
+  }),
+  s('wrap', 'Сегменты с переносом', 'с переносом', '<Segmented wrap>', () => {
+    const [engine, setEngine] = useState('ddg')
+    return <div style={{ maxWidth: 300 }}><Segmented wrap label="Поиск" value={engine} onChange={setEngine} options={['ddg:DuckDuckGo', 'google:Google', 'kagi:Kagi', 'brave:Brave', 'yandex:Яндекс'].map((x) => ({ value: x.split(':')[0], label: x.split(':')[1] }))} /></div>
+  }),
+]
+
+const switchSamples: Sample[] = [
+  s('xs', 'Переключатель малый', '28×16', '<Switch size="xs">', () => {
+    const [a, setA] = useState(true)
+    const [b, setB] = useState(false)
+    return <><Switch size="xs" checked={a} onChange={setA} label="Включён, малый" /><Switch size="xs" checked={b} onChange={setB} label="Выключен, малый" /></>
+  }),
+  s('sm', 'Переключатель обычный', '36×20', '<Switch>', () => {
+    const [a, setA] = useState(true)
+    const [b, setB] = useState(false)
+    return <><Switch checked={a} onChange={setA} label="Включён" /><Switch checked={b} onChange={setB} label="Выключен" /></>
+  }),
+  s('md', 'Переключатель большой', '44×24', '<Switch size="md">', () => {
+    const [c, setC] = useState(true)
+    const [d, setD] = useState(false)
+    return <><Switch size="md" checked={c} onChange={setC} label="Включён, большой" /><Switch size="md" checked={d} onChange={setD} label="Выключен, большой" /></>
+  }),
+  s('disabled', 'Переключатель недоступный', 'недоступен', '<Switch disabled>',
+    () => <><Switch checked onChange={() => {}} label="Недоступен, включён" disabled /><Switch checked={false} onChange={() => {}} label="Недоступен, выключен" disabled /></>),
+]
+
+// ——— Панели и списки ———
+
+const panelSamples: Sample[] = [
+  bare('settings', 'Панель настроек', '<Panel><PanelHeader number="01"> <PanelRow selected> <PanelFooter>', () => {
+    const [on, setOn] = useState(true)
+    const [selected, setSelected] = useState(1)
+    return (
+      <Panel style={{ maxWidth: 520 }}>
+        <PanelHeader number="01" title="Запуск" description="Как приложение стартует вместе с системой." />
+        <PanelRow title="Запускать при входе" description="Стартовать автоматически." selected={selected === 0} onClick={() => setSelected(0)}>
+          <Switch checked={on} onChange={setOn} label="Запускать при входе" />
+        </PanelRow>
+        <PanelRow title={<>Выбранная строка <Tag>new</Tag></>} description="Так выглядит выделение в списке." selected={selected === 1} onClick={() => setSelected(1)}>
+          <Button>Изменить</Button>
+        </PanelRow>
+        <PanelRow title="Разрешение" description="Статус показывает бейдж." selected={selected === 2} onClick={() => setSelected(2)}>
+          <Badge tone="success">выдано</Badge>
+        </PanelRow>
+        <PanelFooter><Button variant="danger" style={{ marginRight: 'auto' }}>Удалить</Button><Button variant="ghost" keys="esc">Отмена</Button><Button variant="primary" keys="↵">Сохранить</Button></PanelFooter>
+      </Panel>
+    )
+  }),
+]
+
+const sectionSamples: Sample[] = [
+  bare('page', 'Заголовок страницы настроек', '<PageHeader number="03" title="…" description="…">',
+    () => <PageHeader number="03" title="Оформление" description="Тема, фон светлой темы и вид режима Vim." />),
+  bare('section', 'Заголовок раздела', '<SectionTitle title="…" description="…">',
+    () => <><SectionTitle title="Переключение окон" description="Какие окна показывать и в каком порядке." /><Panel><PanelRow title="Только текущий рабочий стол" description="Окна с других столов скрыты."><Switch checked onChange={() => {}} label="Только текущий рабочий стол" /></PanelRow></Panel></>),
+  bare('subsection', 'Заголовок подраздела с кнопкой', '<SectionTitle level={2} side={…}>',
+    () => <><SectionTitle level={2} title="Исключения" side={<Button size="sm" icon={icons.plus(12)}>Добавить</Button>} style={{ marginTop: 20 }} /><Panel><PanelRow title="ktalk.exe"><IconButton label="Убрать" danger>{icons.x()}</IconButton></PanelRow></Panel></>),
+  bare('danger', 'Заголовок опасной зоны', '<SectionTitle danger>',
+    () => <SectionTitle danger title="Опасная зона" description="Эти действия нельзя отменить." style={{ marginTop: 20 }} />),
+]
+
+const navSamples: Sample[] = [
+  bare('settings', 'Боковая навигация настроек', '<Nav><NavGroup> <NavItem icon current side off>', () => {
+    const [at, setAt] = useState('windows')
+    const [on, setOn] = useState<Record<string, boolean>>({ windows: true, keys: false })
+    const sw = (id: string) => <Switch size="xs" checked={on[id]} onChange={(v) => setOn({ ...on, [id]: v })} onClick={(e) => e.stopPropagation()} label="Модуль включён" />
+    return (
+      <Nav style={{ width: 220 }} aria-label="Разделы настроек">
+        <NavGroup>Общее</NavGroup>
+        <NavItem icon={icons.gear()} current={at === 'general'} onClick={() => setAt('general')}>Основные</NavItem>
+        <NavItem icon={icons.moon()} current={at === 'look'} onClick={() => setAt('look')}>Оформление</NavItem>
+        <NavGroup>Модули</NavGroup>
+        <NavItem icon={icons.window()} current={at === 'windows'} onClick={() => setAt('windows')} side={sw('windows')}>Переключение окон</NavItem>
+        <NavItem icon={icons.keys()} current={at === 'keys'} onClick={() => setAt('keys')} side={sw('keys')} off={!on.keys}>Клавиатура</NavItem>
+      </Nav>
+    )
+  }),
+]
+
+const menuSamples: Sample[] = [
+  bare('workspaces', 'Меню с заголовком и клавишами', '<Menu><MenuHeader> <MenuItem icon keys selected> <MenuSeparator>', () => {
+    const [at, setAt] = useState(0)
+    return (
       <Menu style={{ width: 240 }}>
         <MenuHeader>Рабочие области</MenuHeader>
         {['Работа', 'Личное', 'Учёба'].map((name, i) => (
@@ -388,36 +304,47 @@ function MenuDemo() {
         <MenuSeparator />
         <MenuItem icon={icons.plus(12)} keys={['n']}>Новая область…</MenuItem>
       </Menu>
-      <Menu style={{ width: 240 }}>
-        <MenuItem icon={icons.pencil()} keys={['r']}>Переименовать</MenuItem>
-        <MenuItem icon={icons.folder()} keys={['⌘', 'O']}>Показать в папке</MenuItem>
-        <MenuItem icon={icons.terminal()} disabled>Открыть в терминале</MenuItem>
-        <MenuSeparator />
-        <MenuItem icon={icons.trash()} keys={['d']} danger>Удалить</MenuItem>
-      </Menu>
-      <Menu style={{ width: 240 }}>
-        <MenuHeader>Профили</MenuHeader>
-        <MenuItem icon={icons.folder()} current>Работа</MenuItem>
-        <MenuItem icon={icons.folder()} selected actionsShown="active" actions={<><IconButton size={20} label="Переименовать">{icons.pencil(12)}</IconButton><IconButton size={20} label="Удалить" danger>{icons.trash(12)}</IconButton></>}>Личное</MenuItem>
-        <MenuItem icon={icons.folder()} submenu>Перенести в…</MenuItem>
-        <MenuSeparator />
-        <MenuItem icon={icons.plus()} keys={['n']} accent>Новый профиль…</MenuItem>
-      </Menu>
-    </div>
-  )
-}
+    )
+  }),
+  bare('context', 'Контекстное меню', '<MenuItem disabled> · <MenuItem danger>', () => (
+    <Menu style={{ width: 240 }}>
+      <MenuItem icon={icons.pencil()} keys={['r']}>Переименовать</MenuItem>
+      <MenuItem icon={icons.folder()} keys={['⌘', 'O']}>Показать в папке</MenuItem>
+      <MenuItem icon={icons.terminal()} disabled>Открыть в терминале</MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={icons.trash()} keys={['d']} danger>Удалить</MenuItem>
+    </Menu>
+  )),
+  bare('profiles', 'Меню профилей: текущий, с действиями, подменю', '<MenuItem current> · <MenuItem actions={…}> · <MenuItem submenu> · <MenuItem accent>', () => (
+    <Menu style={{ width: 240 }}>
+      <MenuHeader>Профили</MenuHeader>
+      <MenuItem icon={icons.folder()} current>Работа</MenuItem>
+      <MenuItem icon={icons.folder()} selected actionsShown="active" actions={<><IconButton size={20} label="Переименовать">{icons.pencil(12)}</IconButton><IconButton size={20} label="Удалить" danger>{icons.trash(12)}</IconButton></>}>Личное</MenuItem>
+      <MenuItem icon={icons.folder()} submenu>Перенести в…</MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={icons.plus()} keys={['n']} accent>Новый профиль…</MenuItem>
+    </Menu>
+  )),
+]
 
-const HINTS = <><Hint label="Да" keys={['y']} /><Hint label="Нет" keys={['n', 'Esc']} /></>
-
-function DialogDemo() {
-  const nothing = () => {}
-  return (
-    <div className="line" style={{ alignItems: 'flex-start' }}>
-      <ConfirmDialog open placement="inline" title="Удалить рабочую область «Учёба»?" message="Закроются 14 вкладок. Это действие нельзя отменить." confirmLabel="Да, удалить" cancelLabel="Отмена" hints={HINTS} onConfirm={nothing} onCancel={nothing} />
-      <ConfirmDialog open placement="inline" tone="primary" title="Перезапустить, чтобы обновить?" message="Вкладки и окна восстановятся после запуска." confirmLabel="Перезапустить" cancelLabel="Позже" hints={HINTS} onConfirm={nothing} onCancel={nothing} />
-    </div>
-  )
-}
+const listRowSamples: Sample[] = [
+  bare('list', 'Плотный список с заголовками групп', '<GroupTitle> · <ListRow icon note selected side>', () => {
+    const [at, setAt] = useState(1)
+    const rows = [
+      { icon: icons.window(16), label: 'bedware — пакет компонентов', note: 'localhost' },
+      { icon: icons.folder(16), label: 'Загрузки', note: '12 файлов' },
+      { icon: icons.terminal(16), label: 'Очень длинное название вкладки, которое не помещается в строку', note: 'вчера' },
+    ]
+    return (
+      <div className="bw-menu" role="listbox" aria-label="Список" style={{ width: 340 }}>
+        <GroupTitle>Вкладки</GroupTitle>
+        {rows.map((row, i) => <ListRow key={row.label} icon={row.icon} note={row.note} selected={at === i} onClick={() => setAt(i)}>{row.label}</ListRow>)}
+        <GroupTitle>Команды</GroupTitle>
+        <ListRow icon={icons.command(16)} side={<IconButton size={24} label="Убрать" danger>{icons.x(13)}</IconButton>}>Открыть проект</ListRow>
+      </div>
+    )
+  }),
+]
 
 const RESULTS = [
   { title: 'Терминал', subtitle: 'Приложение · открыто 2 окна', icon: icons.terminal(18), alias: 'term' },
@@ -431,11 +358,10 @@ const COMMANDS = [
   { label: 'Найти на странице', rowKey: 'f', keys: ['/'] },
 ]
 
-function PaletteDemo() {
-  const [r, setR] = useState(0)
-  const [c, setC] = useState(1)
-  return (
-    <div className="line" style={{ alignItems: 'flex-start' }}>
+const paletteSamples: Sample[] = [
+  bare('results', 'Палитра со строками результатов', '<ResultRow icon title subtitle alias note numberHint selected>', () => {
+    const [r, setR] = useState(0)
+    return (
       <div className="bw-menu" style={{ width: 400 }}>
         <div style={{ padding: '10px 16px' }}><InputField size="lg" placeholder="Что запустить?" leading={icons.search(16)} /></div>
         <MenuSeparator />
@@ -444,6 +370,11 @@ function PaletteDemo() {
         </div>
         <HintBar><Hint label="Запустить" keys={['↵']} /><Hint label="Действия" keys={['⌘', 'K']} /><Hint label="Закрыть" keys={['Esc']} /></HintBar>
       </div>
+    )
+  }),
+  bare('commands', 'Палитра команд с клавишами строк', '<CommandRow rowKey="a" keys={…}> (метка строки — <RowKey>)', () => {
+    const [c, setC] = useState(1)
+    return (
       <div className="bw-menu" style={{ width: 360 }}>
         <div style={{ padding: '10px 16px' }}><InputField size="lg" placeholder="Команда…" leading={icons.command(16)} /></div>
         <MenuSeparator />
@@ -452,9 +383,171 @@ function PaletteDemo() {
         </div>
         <HintBar><Hint label="Выполнить" keys={['↵']} /><Hint label="Клавиши" keys={['?']} /></HintBar>
       </div>
-    </div>
-  )
-}
+    )
+  }),
+]
+
+// ——— Сообщения и диалоги ———
+
+const noticeSamples: Sample[] = [
+  bare('error', 'Уведомление об ошибке', '<Notice icon title>', () => <Notice icon={icons.alert(15)} title="Не удалось прочитать правила">Строка 14: неизвестная клавиша «capslok».</Notice>),
+  bare('warning', 'Уведомление-предупреждение с кнопкой', '<Notice tone="warning" side={<Button size="sm">}>',
+    () => <Notice tone="warning" icon={icons.alert(15)} title="Нужно разрешение" side={<Button size="sm">Открыть настройки</Button>}>Разрешите Runwa управлять компьютером.</Notice>),
+  bare('flush', 'Уведомление вплотную к панели', '<Notice flush> последним в <Panel>', () => (
+    <Panel>
+      <PanelRow title="Список исключений" description="Окна этих приложений не показываются." />
+      <Notice flush icon={icons.alert(15)} side={<Button size="sm">Повторить</Button>}>Не удалось сохранить список.</Notice>
+    </Panel>
+  )),
+]
+
+const shield = svg(<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z" />, 16)
+const overrideSamples: Sample[] = [
+  bare('action', 'Пометка «перекрыто» с действием', '<OverrideNote by="extension" icon={…} action={<Button size="sm">}>', () => (
+    <PanelRow title="Use Vimperium password manager" description="Save and fill passwords for websites.">
+      <Switch checked={false} onChange={() => {}} label="Use Vimperium password manager" disabled />
+      <OverrideNote by="extension" icon={shield} action={<Button size="sm">Manage</Button>}>Bitwarden</OverrideNote>
+    </PanelRow>
+  )),
+  bare('plain', 'Пометка «перекрыто» без действия', '<OverrideNote by="extension" icon={…}>', () => (
+    <PanelRow title="Offer to save passwords" description="Ask after a website sign-in or password change.">
+      <Switch checked onChange={() => {}} label="Offer to save passwords" disabled />
+      <OverrideNote by="extension" icon={shield}>Bitwarden</OverrideNote>
+    </PanelRow>
+  )),
+  bare('remapper', 'Пометка «перекрыто» ремаппером', '<OverrideNote by="remapper"><Kbd>…</Kbd></OverrideNote>', () => (
+    <PanelRow title="Open palette" description="Shows the command palette over any window.">
+      <span style={{ display: 'inline-flex', gap: 4 }}><Kbd>Alt</Kbd><Kbd>Space</Kbd></span>
+      <OverrideNote by="remapper"><Kbd>Left Shift</Kbd>tap</OverrideNote>
+    </PanelRow>
+  )),
+]
+
+const mic = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="1" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+const TOAST_LOOKS = [['plate', 'пластина', 'Тост-пластина'], ['bar', 'полоса', 'Тост-полоса'], ['tag', 'ярлык', 'Тост-ярлык'], ['line', 'черта', 'Тост-черта']] as const
+const toastSamples: Sample[] = TOAST_LOOKS.map(([look, cap, title]) => s(look, title, cap, `<Toast look="${look}"> · state="recording" | "waiting" · tone="success" | "error" · title`, () => (
+  <>
+    <Toast look={look}>Work · Coding</Toast>
+    <Toast look={look} icon={mic} state="recording">Listening…</Toast>
+    <Toast look={look} state="waiting">Transcribing…</Toast>
+    <Toast look={look} title="Сборка">Готово за 74 с</Toast>
+    <Toast look={look} tone="success" title="Keyboard Remap">Rules reloaded</Toast>
+    <Toast look={look} tone="error" title="Groq">No API key</Toast>
+  </>
+)))
+
+const HINTS = <><Hint label="Да" keys={['y']} /><Hint label="Нет" keys={['n', 'Esc']} /></>
+const nothing = () => {}
+
+const confirmSamples: Sample[] = [
+  bare('destructive', 'Диалог подтверждения опасный', '<ConfirmDialog> (tone="destructive" по умолчанию)',
+    () => <ConfirmDialog open placement="inline" title="Удалить рабочую область «Учёба»?" message="Закроются 14 вкладок. Это действие нельзя отменить." confirmLabel="Да, удалить" cancelLabel="Отмена" hints={HINTS} onConfirm={nothing} onCancel={nothing} />),
+  bare('primary', 'Диалог подтверждения обычный', '<ConfirmDialog tone="primary">',
+    () => <ConfirmDialog open placement="inline" tone="primary" title="Перезапустить, чтобы обновить?" message="Вкладки и окна восстановятся после запуска." confirmLabel="Перезапустить" cancelLabel="Позже" hints={HINTS} onConfirm={nothing} onCancel={nothing} />),
+  s('live', 'Диалог подтверждения поверх окна', 'поверх окна', '<ConfirmDialog open={…}> (placement="overlay" по умолчанию)', () => {
+    const [open, setOpen] = useState<null | 'destructive' | 'primary'>(null)
+    const [last, setLast] = useState('')
+    const done = (what: string) => { setLast(what); setOpen(null) }
+    return (
+      <>
+        <Button variant="danger" onClick={() => setOpen('destructive')}>Открыть опасный</Button>
+        <Button onClick={() => setOpen('primary')}>Открыть обычный</Button>
+        {last && <span className="cap" style={{ width: 'auto' }}>ответ: {last}</span>}
+        <ConfirmDialog
+          open={open !== null}
+          tone={open ?? 'destructive'}
+          title={open === 'primary' ? 'Перезапустить, чтобы обновить?' : 'Удалить рабочую область «Учёба»?'}
+          message={open === 'primary' ? 'Вкладки и окна восстановятся после запуска.' : 'Закроются 14 вкладок. Это действие нельзя отменить.'}
+          confirmLabel={open === 'primary' ? 'Перезапустить' : 'Да, удалить'}
+          cancelLabel="Отмена"
+          hints={HINTS}
+          onConfirm={() => done('да')}
+          onCancel={() => done('нет')}
+        />
+      </>
+    )
+  }, { live: true }),
+]
+
+const formDialogSamples: Sample[] = [
+  bare('form', 'Диалог с формой', '<FormDialog title description actions hints><Field>…</FormDialog>', () => (
+    <FormDialog open placement="inline" width={380} title="Новая команда" description="Команды пользователя" onSubmit={nothing} onCancel={nothing}
+      actions={<><Button variant="ghost">Отмена</Button><Button variant="primary" type="submit" keys="↵">Создать</Button></>}
+      hints={<><Hint label="Создать" keys={['↵']} /><Hint label="Отмена" keys={['Esc']} /></>}>
+      <Field label="Название" defaultValue="Открыть проект" />
+      <Field label="Команда" mono defaultValue="code ~/Development" />
+    </FormDialog>
+  )),
+  bare('error', 'Диалог с формой и ошибкой', '<FormDialog mark="@" note="…" noteError>', () => (
+    <FormDialog open placement="inline" width={380} mark="@" title="Алиас" description="Терминал" note="Такой алиас уже есть" noteError onSubmit={nothing} onCancel={nothing}
+      actions={<><Button variant="ghost">Отмена</Button><Button variant="primary" type="submit" disabled>Сохранить</Button></>}>
+      <Field label="Короткое имя" mono defaultValue="term" invalid />
+    </FormDialog>
+  )),
+  s('live', 'Диалог с формой поверх окна', 'поверх окна', '<FormDialog open={…}> (placement="overlay" по умолчанию)', () => {
+    const [open, setOpen] = useState(false)
+    const [name, setName] = useState('')
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Открыть диалог</Button>
+        <FormDialog open={open} title="Новая команда" description="Команды пользователя" onSubmit={() => setOpen(false)} onCancel={() => setOpen(false)}
+          actions={<><Button variant="ghost" onClick={() => setOpen(false)}>Отмена</Button><Button variant="primary" type="submit" keys="↵" disabled={!name}>Создать</Button></>}
+          hints={<><Hint label="Создать" keys={['↵']} /><Hint label="Отмена" keys={['Esc']} /></>}>
+          <Field label="Название" value={name} onChange={(e) => setName(e.target.value)} placeholder="Открыть проект" />
+        </FormDialog>
+      </>
+    )
+  }, { live: true }),
+]
+
+// ——— Метки и клавиши ———
+
+const kbdSamples: Sample[] = [
+  s('plain', 'Клавиша', 'обычные', '<Kbd>', () => <><Kbd>esc</Kbd><Kbd>↵</Kbd><Kbd>⌘</Kbd><Kbd>K</Kbd><Kbd>Ctrl</Kbd><Kbd>gg</Kbd></>),
+  s('field', 'Клавиша на поле', 'на поле', '<Kbd on="field">', () => <InputField size="sm" placeholder="Поиск" trailing={<Kbd on="field">/</Kbd>} boxClassName="grow" />),
+  s('button', 'Клавиша на кнопке', 'на кнопке', '<Button keys="↵"> · keys={["⌘", "S"]}',
+    () => <><Button variant="primary" keys="↵">Сохранить</Button><Button keys={['⌘', 'S']}>Сохранить как</Button><Button variant="danger" keys="d">Удалить</Button></>),
+  s('hintbar', 'Полоса подсказок', 'полоса', '<HintBar><Hint label="…" keys={[…]} /></HintBar>',
+    () => <div className="grow frame"><HintBar><Hint label="Открыть" keys={['↵']} /><Hint label="Вниз / вверх" keys={['j', 'k']} /><Hint label="Закрыть" keys={['Esc']} /><Hint label="Все клавиши" keys={['?']} /></HintBar></div>),
+]
+
+const tooltipSamples: Sample[] = [
+  s('look', 'Подсказка с клавишей и без', 'вид', '<Tip keys={["r"]}> · <Tip>', () => <><Tip keys={['r']}>Обновить страницу</Tip><Tip>Закрепить вкладку</Tip></>),
+  s('long', 'Подсказка длинная', 'длинная', '<Tip style={{ whiteSpace: "normal" }}>',
+    () => <Tip style={{ whiteSpace: 'normal' }}>Окна этого приложения не показываются в переключателе, пока оно в списке исключений.</Tip>),
+  s('live', 'Подсказка при наведении', 'живая', '<Tooltip content="…" keys={…} side="top">',
+    () => <><Tooltip content="Обновить страницу" keys={['r']}><IconButton label="Обновить" title="">{icons.reload()}</IconButton></Tooltip><Tooltip content="Сверху, если есть место" side="top"><Button>Наведите</Button></Tooltip></>),
+]
+
+const badgeSamples: Sample[] = [
+  s('tones', 'Бейджи: пять тонов', 'тона', '<Badge tone="accent" | "success" | "warning" | "error">',
+    () => <><Badge>local</Badge><Badge tone="accent">global</Badge><Badge tone="success">granted</Badge><Badge tone="warning">overridden</Badge><Badge tone="error">not granted</Badge></>),
+  s('in-row', 'Бейдж в строке', 'в строке', '<Badge tone="accent"> в заголовке строки',
+    () => <span className="bw-row__title" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>Открыть палитру <Badge tone="accent">global</Badge></span>),
+  s('plain', 'Бейдж «как написано»', 'как написано', '<Badge plain>', () => <><Badge plain>it-search</Badge><Badge plain tone="accent">open_module</Badge></>),
+]
+
+const tagSamples: Sample[] = [
+  s('tags', 'Метка', 'метки', '<Tag> · <Tag straight>',
+    () => <><Tag>new</Tag><Tag>beta</Tag><Tag>v1.4</Tag><Tag straight>global</Tag><span className="bw-row__title">Палитра команд <Tag>new</Tag></span></>),
+]
+
+const GROUP_COLORS = ['#7AAFAF', '#9C9C9C', '#5681B8', '#D08866', '#C4A140', '#B488C9', '#8E81C9', '#BD5E94', '#7FB87F', '#D6A87F', '#C46161', '#7FA8D6']
+
+const marksSamples: Sample[] = [
+  s('count', 'Счётчик на кнопке', 'счётчик', '<Count> · tone="success" | "muted" | "error"',
+    () => <><IconButton size={32} label="Расширения">{icons.window(16)}<Count>3</Count></IconButton><IconButton size={32} label="Расширения">{icons.window(16)}<Count>12</Count></IconButton><IconButton size={32} label="Загрузки">{icons.folder(16)}<Count tone="success">✓</Count></IconButton><IconButton size={32} label="Загрузки">{icons.folder(16)}<Count tone="muted">2</Count></IconButton><Count tone="error">!</Count></>),
+  s('plate', 'Значок на пластине', 'значок', '<IconPlate size="sm" | "lg" tone="error" | "neutral">',
+    () => <><IconPlate size="sm">{icons.gear(16)}</IconPlate><IconPlate>{icons.keys(18)}</IconPlate><IconPlate tone="error">{icons.alert(18)}</IconPlate><IconPlate tone="neutral">{icons.folder(18)}</IconPlate><IconPlate size="lg" tone="error">{icons.alert(26)}</IconPlate></>),
+  s('swatch', 'Образцы цвета', 'цвета', '<ColorSwatch color="#…" selected>', () => {
+    const [color, setColor] = useState(4)
+    return <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, width: 150 }}>{GROUP_COLORS.map((c, i) => <ColorSwatch key={c} color={c} label={c} selected={color === i} onClick={() => setColor(i)} />)}</span>
+  }),
+  s('dot', 'Точки', 'точки', '<Dot> · <Dot size="md" tone="accent">',
+    () => <><span style={{ display: 'grid', gap: 4, font: '12px/16px var(--bw-font-sans)' }}>{['Читать историю', 'Менять вкладки'].map((t) => <span key={t} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Dot />{t}</span>)}</span><Kbd style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Dot size="md" tone="accent" />CMD</Kbd></>),
+  s('scrollbars', 'Полосы прокрутки', 'прокрутка', 'className="bw-scrollbars"',
+    () => <div className="bw-scrollbars frame" style={{ width: 200, height: 96, overflowY: 'scroll', padding: '6px 10px', font: '12px/20px var(--bw-font-sans)', color: 'var(--bw-text-muted)' }}>{['Работа', 'Личное', 'Учёба', 'Архив', 'Черновики', 'Заметки', 'Проекты', 'Прочее'].map((t) => <div key={t}>{t}</div>)}</div>),
+]
 
 // Навигация по форме с клавиатуры (@bedware/ui/vim-form). Клавиши читаются со всего окна, поэтому
 // на витрине они включаются переключателем: иначе образец забирал бы клавиши у всей страницы.
@@ -548,46 +641,77 @@ function VimFormDemo() {
   )
 }
 
+const vimFormSamples: Sample[] = [
+  bare('settings', 'Форма настроек с клавишами Vim', 'useVimFormKeys · <VimFormLabels> · <VimFormHintBar> · <VimFormKeysHelp> · <VimSelect> · data-vim-item',
+    VimFormDemo, { wide: true }),
+]
+
 export interface Story {
-  /** Имя компонента и папки в дизайн-системе. */
+  /** Имя компонента и папки в дизайн-системе; первая часть якоря образца. */
   name: string
   /** Заголовок на витрине. */
   title: string
   /** Группа карточек в дизайн-системе. */
   group: string
+  /** Вкладка библиотеки (library/tabs.ts). */
+  tab: string
   /** Высота карточки превью в дизайн-системе. */
   height: number
   subtitle: string
-  Demo: () => ReactNode
+  /** Что из `@bedware/ui` и `@bedware/ui/vim-form` здесь показано: по этому списку проверяется полнота библиотеки. */
+  covers: string[]
+  /** Общая обёртка образцов (ширина, сетка, панель). */
+  wrap?: (children: ReactNode) => ReactNode
+  samples: Sample[]
 }
 
+const maxWidth = (w: number) => (children: ReactNode) => <div style={{ maxWidth: w }}>{children}</div>
+const topLine = (children: ReactNode) => <div className="line" style={{ alignItems: 'flex-start' }}>{children}</div>
+
 export const stories: Story[] = [
-  { name: 'Button', title: 'Кнопка', group: 'Действия', height: 320, subtitle: 'Основная, вторичная, текстовая, опасная; с клавишей и значком; малая, тихая красная, ссылка', Demo: ButtonDemo },
-  { name: 'IconButton', title: 'Кнопка-значок', group: 'Действия', height: 280, subtitle: 'Четыре размера, включённая, удаление, выключенная, без рамки для шапки', Demo: IconButtonDemo },
-  { name: 'Field', title: 'Поле ввода', group: 'Формы', height: 440, subtitle: 'Три высоты, моноширинное, ошибка, выключенное, значок и клавиша', Demo: FieldDemo },
-  { name: 'Textarea', title: 'Многострочное поле', group: 'Формы', height: 420, subtitle: 'Растёт по содержимому; моноширинное, ошибка, выключенное', Demo: TextareaDemo },
-  { name: 'Checkbox', title: 'Флажок и подписи', group: 'Формы', height: 335, subtitle: 'Включён, выключен, частично, недоступен, с подписью; подпись с описанием и строка под формой', Demo: CheckboxDemo },
-  { name: 'ChoiceCards', title: 'Карточки-выбор', group: 'Формы', height: 130, subtitle: 'Один вариант из нескольких с описанием', Demo: ChoiceDemo },
-  { name: 'ColorHotkey', title: 'Поле цвета и запись сочетания', group: 'Формы', height: 235, subtitle: 'Образец в поле; сочетание клавиш кнопкой: не задано, задано, запись, занято', Demo: ColorHotkeyDemo },
-  { name: 'Slider', title: 'Ползунок и полоса прогресса', group: 'Формы', height: 320, subtitle: 'Бегунок-пластина, риска значения по умолчанию; прогресс со штриховкой: доля, пауза, ошибка, размер неизвестен', Demo: SliderDemo },
-  { name: 'Select', title: 'Выпадающий список', group: 'Формы', height: 260, subtitle: 'Кнопка-поле и список с клавиатурой', Demo: SelectDemo },
-  { name: 'Segmented', title: 'Сегменты', group: 'Формы', height: 235, subtitle: 'Один выбор из нескольких кнопок', Demo: SegmentedDemo },
-  { name: 'Switch', title: 'Переключатель', group: 'Формы', height: 180, subtitle: 'Три размера, включён, выключен, недоступен', Demo: SwitchDemo },
-  { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', height: 440, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш', Demo: VimFormDemo },
-  { name: 'Panel', title: 'Панель', group: 'Контейнеры', height: 350, subtitle: 'Шапка с плашкой, строки, выбранная строка, подвал', Demo: PanelDemo },
-  { name: 'Menu', title: 'Меню', group: 'Контейнеры', height: 195, subtitle: 'Заголовок, значки, клавиши, разделитель, опасный и выключенный пункт; текущий, с действиями, подменю, акцентный', Demo: MenuDemo },
-  { name: 'Nav', title: 'Боковая навигация', group: 'Контейнеры', height: 240, subtitle: 'Пункты настроек, подписи групп, переключатель модуля', Demo: NavDemo },
-  { name: 'Section', title: 'Заголовок раздела', group: 'Контейнеры', height: 330, subtitle: 'Над панелью без номера: раздел, подраздел, опасный', Demo: SectionDemo },
-  { name: 'Notice', title: 'Уведомление', group: 'Контейнеры', height: 290, subtitle: 'Ошибка, предупреждение, вплотную к панели', Demo: NoticeDemo },
-  { name: 'OverrideNote', title: 'Пометка «перекрыто»', group: 'Контейнеры', height: 270, subtitle: 'Настройку задаёт кто-то снаружи: кто, чем, действие', Demo: OverrideNoteDemo },
-  { name: 'Toast', title: 'Всплывающее уведомление', group: 'Контейнеры', height: 420, subtitle: 'Четыре вида: пластина, полоса, ярлык, черта; запись, ожидание, успех, ошибка', Demo: ToastDemo },
-  { name: 'FormDialog', title: 'Диалог с формой', group: 'Контейнеры', height: 330, subtitle: 'Шапка с плашкой, поля, кнопки, полоса подсказок', Demo: FormDialogDemo },
-  { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', height: 250, subtitle: 'Строка 32px со значком и пояснением; ярлык группы', Demo: ListRowDemo },
-  { name: 'Tooltip', title: 'Подсказка при наведении', group: 'Метки', height: 180, subtitle: 'Маленькая пластина, с клавишей и без', Demo: TooltipDemo },
-  { name: 'ConfirmDialog', title: 'Диалог подтверждения', group: 'Контейнеры', height: 410, subtitle: 'Сообщение 14px, кнопки, полоса подсказок', Demo: DialogDemo },
-  { name: 'PaletteRows', title: 'Строки палитры', group: 'Контейнеры', height: 330, subtitle: 'Высокая со значком и плотная с клавишей', Demo: PaletteDemo },
-  { name: 'Kbd', title: 'Клавиша и полоса подсказок', group: 'Метки', height: 215, subtitle: 'Обычная, на поле, на кнопке; полоса подсказок', Demo: KbdDemo },
-  { name: 'Marks', title: 'Мелкие формы', group: 'Метки', height: 330, subtitle: 'Счётчик на кнопке, значок на пластине, образец цвета, точка, полоса прокрутки — без кругов', Demo: MarksDemo },
-  { name: 'Badge', title: 'Бейдж', group: 'Метки', height: 135, subtitle: 'Статусы: пять тонов', Demo: BadgeDemo },
-  { name: 'Tag', title: 'Метка', group: 'Метки', height: 80, subtitle: 'Наклонная метка-пластина', Demo: TagDemo },
+  { name: 'Button', title: 'Кнопка', group: 'Действия', tab: 'buttons', height: 320, subtitle: 'Основная, вторичная, текстовая, опасная; с клавишей и значком; малая, тихая красная, ссылка', covers: ['Button', 'LinkButton'], samples: buttonSamples },
+  { name: 'IconButton', title: 'Кнопка-значок', group: 'Действия', tab: 'buttons', height: 280, subtitle: 'Четыре размера, включённая, удаление, выключенная, без рамки для шапки', covers: ['IconButton'], samples: iconButtonSamples },
+  { name: 'Field', title: 'Поле ввода', group: 'Формы', tab: 'inputs', height: 440, subtitle: 'Три высоты, моноширинное, ошибка, выключенное, значок и клавиша', covers: ['InputField', 'Field'], wrap: maxWidth(440), samples: fieldSamples },
+  { name: 'Textarea', title: 'Многострочное поле', group: 'Формы', tab: 'inputs', height: 420, subtitle: 'Растёт по содержимому; моноширинное, ошибка, выключенное', covers: ['Textarea'], wrap: maxWidth(440), samples: textareaSamples },
+  { name: 'Checkbox', title: 'Флажок и подписи', group: 'Формы', tab: 'inputs', height: 335, subtitle: 'Включён, выключен, частично, недоступен, с подписью; подпись с описанием и строка под формой', covers: ['Checkbox', 'Label', 'HelpText'], samples: checkboxSamples },
+  { name: 'ChoiceCards', title: 'Карточки-выбор', group: 'Формы', tab: 'inputs', height: 130, subtitle: 'Один вариант из нескольких с описанием', covers: ['ChoiceCards'], samples: choiceSamples },
+  { name: 'ColorHotkey', title: 'Поле цвета и запись сочетания', group: 'Формы', tab: 'inputs', height: 235, subtitle: 'Образец в поле; сочетание клавиш кнопкой: не задано, задано, запись, занято', covers: ['ColorField', 'HotkeyButton'], samples: colorHotkeySamples },
+  { name: 'Slider', title: 'Ползунок и полоса прогресса', group: 'Формы', tab: 'inputs', height: 320, subtitle: 'Бегунок-пластина, риска значения по умолчанию; прогресс со штриховкой: доля, пауза, ошибка, размер неизвестен', covers: ['Slider', 'Progress'], samples: sliderSamples },
+  { name: 'Select', title: 'Выпадающий список', group: 'Формы', tab: 'inputs', height: 260, subtitle: 'Кнопка-поле и список с клавиатурой', covers: ['Select', 'SelectList'], samples: selectSamples },
+  { name: 'Segmented', title: 'Сегменты', group: 'Формы', tab: 'inputs', height: 235, subtitle: 'Один выбор из нескольких кнопок', covers: ['Segmented'], samples: segmentedSamples },
+  { name: 'Switch', title: 'Переключатель', group: 'Формы', tab: 'inputs', height: 180, subtitle: 'Три размера, включён, выключен, недоступен', covers: ['Switch'], samples: switchSamples },
+  { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', tab: 'keyboard', height: 440, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш', covers: ['VimFormLabels', 'VimFormHintBar', 'VimFormCursorHints', 'VimFormKeysHelp', 'KeysHelp', 'VimSelect'], samples: vimFormSamples },
+  { name: 'Panel', title: 'Панель', group: 'Контейнеры', tab: 'panels', height: 350, subtitle: 'Шапка с плашкой, строки, выбранная строка, подвал', covers: ['Panel', 'PanelHeader', 'PanelRow', 'PanelFooter'], samples: panelSamples },
+  { name: 'Menu', title: 'Меню', group: 'Контейнеры', tab: 'panels', height: 195, subtitle: 'Заголовок, значки, клавиши, разделитель, опасный и выключенный пункт; текущий, с действиями, подменю, акцентный', covers: ['Menu', 'MenuHeader', 'MenuItem', 'MenuSeparator'], wrap: topLine, samples: menuSamples },
+  { name: 'Nav', title: 'Боковая навигация', group: 'Контейнеры', tab: 'panels', height: 240, subtitle: 'Пункты настроек, подписи групп, переключатель модуля', covers: ['Nav', 'NavGroup', 'NavItem'], samples: navSamples },
+  { name: 'Section', title: 'Заголовок раздела', group: 'Контейнеры', tab: 'panels', height: 330, subtitle: 'Над панелью без номера: раздел, подраздел, опасный', covers: ['SectionTitle', 'PageHeader'], wrap: maxWidth(440), samples: sectionSamples },
+  { name: 'Notice', title: 'Уведомление', group: 'Контейнеры', tab: 'messages', height: 290, subtitle: 'Ошибка, предупреждение, вплотную к панели', covers: ['Notice'], wrap: (c) => <div style={{ maxWidth: 480, display: 'grid', gap: 12 }}>{c}</div>, samples: noticeSamples },
+  { name: 'OverrideNote', title: 'Пометка «перекрыто»', group: 'Контейнеры', tab: 'messages', height: 270, subtitle: 'Настройку задаёт кто-то снаружи: кто, чем, действие', covers: ['OverrideNote'], wrap: (c) => <Panel style={{ maxWidth: 560 }}>{c}</Panel>, samples: overrideSamples },
+  { name: 'Toast', title: 'Всплывающее уведомление', group: 'Контейнеры', tab: 'messages', height: 420, subtitle: 'Четыре вида: пластина, полоса, ярлык, черта; запись, ожидание, успех, ошибка', covers: ['Toast'], wrap: (c) => <div style={{ display: 'grid', gap: 18 }}>{c}</div>, samples: toastSamples },
+  { name: 'FormDialog', title: 'Диалог с формой', group: 'Контейнеры', tab: 'messages', height: 330, subtitle: 'Шапка с плашкой, поля, кнопки, полоса подсказок', covers: ['FormDialog'], wrap: topLine, samples: formDialogSamples },
+  { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', tab: 'panels', height: 250, subtitle: 'Строка 32px со значком и пояснением; ярлык группы', covers: ['ListRow', 'GroupTitle'], samples: listRowSamples },
+  { name: 'Tooltip', title: 'Подсказка при наведении', group: 'Метки', tab: 'marks', height: 180, subtitle: 'Маленькая пластина, с клавишей и без', covers: ['Tooltip', 'Tip'], samples: tooltipSamples },
+  { name: 'ConfirmDialog', title: 'Диалог подтверждения', group: 'Контейнеры', tab: 'messages', height: 410, subtitle: 'Сообщение 14px, кнопки, полоса подсказок', covers: ['ConfirmDialog'], wrap: topLine, samples: confirmSamples },
+  { name: 'PaletteRows', title: 'Строки палитры', group: 'Контейнеры', tab: 'panels', height: 330, subtitle: 'Высокая со значком и плотная с клавишей', covers: ['ResultRow', 'CommandRow', 'RowKey'], wrap: topLine, samples: paletteSamples },
+  { name: 'Kbd', title: 'Клавиша и полоса подсказок', group: 'Метки', tab: 'marks', height: 215, subtitle: 'Обычная, на поле, на кнопке; полоса подсказок', covers: ['Kbd', 'Hint', 'HintBar'], samples: kbdSamples },
+  { name: 'Marks', title: 'Мелкие формы', group: 'Метки', tab: 'marks', height: 330, subtitle: 'Счётчик на кнопке, значок на пластине, образец цвета, точка, полоса прокрутки — без кругов', covers: ['Count', 'IconPlate', 'ColorSwatch', 'Dot'], samples: marksSamples },
+  { name: 'Badge', title: 'Бейдж', group: 'Метки', tab: 'marks', height: 135, subtitle: 'Статусы: пять тонов', covers: ['Badge'], samples: badgeSamples },
+  { name: 'Tag', title: 'Метка', group: 'Метки', tab: 'marks', height: 80, subtitle: 'Наклонная метка-пластина', covers: ['Tag'], samples: tagSamples },
 ]
+
+/** Один образец так, как он стоит на витрине: строка с подписью слева или сам по себе. */
+export function SampleBody({ sample }: { sample: Sample }) {
+  const { Demo } = sample
+  return sample.bare ? <Demo /> : <Line cap={sample.cap}><Demo /></Line>
+}
+
+/** Все образцы компонента: витрина ui.html (`live`) и превью дизайн-системы (без живых). */
+export function StoryBody({ story, live = false }: { story: Story; live?: boolean }) {
+  const body = story.samples.filter((x) => !x.live).map((x) => <SampleBody key={x.id} sample={x} />)
+  return (
+    <>
+      {story.wrap ? story.wrap(body) : body}
+      {live && story.samples.filter((x) => x.live).map((x) => <SampleBody key={x.id} sample={x} />)}
+    </>
+  )
+}

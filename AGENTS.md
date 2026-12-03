@@ -38,7 +38,8 @@
 | `tokens/tokens.json` — цвета, шрифты, размеры, скругления, тени | `tokens/tokens.css`, `tokens/tailwind-theme.css` | `npm run tokens` |
 | `components/components.css` — все стили компонентов (классы `bw-*`, только на токенах). Единственный источник стилей: пакет своих стилей не имеет | `packages/ui/dist/styles.css` (копия) | `npm run ui` |
 | `packages/ui/src/*.tsx` — React-компоненты пакета `@bedware/ui` (разметка и поведение на классах `bw-*`) | `packages/ui/dist/**` — JS, типы, `styles.css`, `tokens.css`, `tailwind-theme.css`, `fonts.css` и `fonts/` | `npm run ui` |
-| `packages/ui/demo/stories.tsx` — образцы компонентов (общие для витрины и дизайн-системы), `packages/ui/demo/showcase.tsx` — страница-витрина | `packages/ui/demo/build/showcase.js` (для `ui.html`); `design-system/project/components/*/preview.html` | `npm run ui`; `npm run design-system` |
+| `packages/ui/demo/stories.tsx` — образцы компонентов с именами (общие для витрины, библиотеки и дизайн-системы), `packages/ui/demo/showcase.tsx` — страница-витрина | `packages/ui/demo/build/showcase.js` (для `ui.html`); `design-system/project/components/*/preview.html` | `npm run ui`; `npm run design-system` |
+| `library/` — библиотека компонентов: `catalog.ts` (вкладки, имена токенов, иконок и бренда), `entries.ts`, `library.tsx`, `index.html`, `library.css`; сборщик `tools/build-library.mjs` | `site/` (статический сайт, в git не хранится); `library/NAMES.md` (список имён, в git) | `npm run library`; проверка — `npm run library:check` |
 | `tools/build-logo.mjs` (раскладка логотипа), `assets/glyphs.js` ← `tools/extract-glyphs.py` | `brand/logo/*.svg` | `npm run logo` |
 | `tools/build-icons.mjs` — иконки приложений (варианты и выбранные; выбор записан в `tools/build-app-icons.mjs`); `tools/plate-icons.mjs` — геометрия иконок-пластин (трей, строка меню, иконка приложения Runwa и Старшого) | `brand/icons/*.svg`; `brand/icons/app/<приложение>/icon.png`, `icon.ico`, `tray/` (значки трея по состояниям; копируются в приложения) | `npm run icons`; `npm run icons:apps` (только macOS, `sips`) |
 | `tools/build-posters.py`, `brand/backdrop.png` ← `tools/clean-backdrop.py` | `brand/logo/*-poster.png` | `python tools/build-posters.py` |
@@ -54,7 +55,7 @@
 
 1. Изменить источник (таблица выше).
 2. Пересобрать: `npm run tokens`, при необходимости `npm run logo`, затем `npm run ui` (пакет и витрина; `npm run ui:check` — проверка типов), затем `npm run design-system`.
-3. Дать владельцу ссылку на локальную страницу для проверки (сам Claude страницу не открывает, правило 9): `npm run serve` → http://localhost:4173/ui.html (все компоненты пакета во всех состояниях, обе темы) и http://localhost:4173/system.html (итог: логотип, компоненты, токены).
+3. Дать владельцу ссылку на локальную страницу для проверки (сам Claude страницу не открывает, правило 9): библиотека — `npm run library:serve` → http://localhost:4174/ (вкладки, у каждого образца имя и ссылка); `npm run serve` → http://localhost:4173/ui.html (все компоненты пакета во всех состояниях, обе темы) и http://localhost:4173/system.html (итог: логотип, компоненты, токены).
 4. Закоммитить и отправить `main` на GitHub. Если правка должна дойти до приложений — выпустить пакет (раздел о пакете ниже).
 5. Опубликовать в дизайн-систему (раздел ниже).
 
@@ -84,6 +85,7 @@
 
 ## Страницы
 
+- **Библиотека компонентов** (`npm run library:serve` → http://localhost:4174/) — главная страница для ссылок: вкладки по группам (основы, кнопки, поля, панели, сообщения, метки, клавиатура, иконки, бренд), у каждого образца имя по-русски («Кнопка малая»), код (`<Button size="sm">`) и постоянный якорь (`#Button.sm`). Строится из источников, руками не ведётся. Новый образец: строка в `samples` компонента в `stories.tsx` (`id`, `title`, `cap`, `code`); `id` и `title` после появления не менять — на них ссылаются. Новый компонент в пакете без образца, токен или картинка в `brand/` без имени — `npm run library:check` падает. Список всех имён для агентов — `library/NAMES.md`. На GitHub Pages выкладывает `.github/workflows/library.yml` — только когда владелец включит Pages и задаст переменную `LIBRARY_PAGES=true`.
 - `ui.html` — витрина пакета `@bedware/ui`: каждый компонент во всех состояниях, переключатель темы. Основная страница для проверки компонентов.
 - `system.html` — чистовой итог бренда: логотип, шесть первых компонентов, токены.
 - `light.html` — три варианта светлой темы (история выбора; выбран B).
