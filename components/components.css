@@ -240,6 +240,18 @@
 .bw-notice__body { flex: 1; min-width: 0; }
 .bw-notice__title { display: block; font-weight: 600; color: var(--bw-text-strong); }
 .bw-notice__side { display: inline-flex; flex: none; align-self: center; gap: var(--bw-space-2); }
+/* ── пометка «перекрыто» ── настройку задаёт кто-то снаружи (расширение, ремаппер): полоса под строкой, кромка и лёгкая заливка warning.
+   Последним ребёнком .bw-row встаёт под всю строку вплотную к её краям; в другом месте — во всю ширину контейнера. */
+.bw-override { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 7px var(--bw-space-4); border-top: 1px solid var(--bw-border);
+  background: color-mix(in srgb, var(--bw-warning) 9%, transparent); font: 400 12px/16px var(--bw-font-sans); color: var(--bw-text-muted); }
+.bw-override::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--bw-warning); }
+.bw-override__icon { display: inline-flex; flex: none; color: var(--bw-warning); }
+.bw-override__who { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; font-weight: 500; color: var(--bw-text); }
+.bw-override__who :is(img, svg) { width: 16px; height: 16px; flex: none; }
+.bw-override__action { display: inline-flex; gap: var(--bw-space-2); margin-left: auto; }
+.bw-row:has(> .bw-override) { flex-wrap: wrap; }
+.bw-row > .bw-override { flex-basis: 100%; margin: 0 calc(-1 * var(--bw-space-4)) calc(-1 * var(--bw-space-3)); }
+
 /* вплотную к краям панели: без рамки и скруглений, с чертой сверху */
 .bw-notice--flush { border-width: 1px 0 0; border-radius: 0; }
 .bw-panel > .bw-notice--flush:first-child { border-top-width: 0; }

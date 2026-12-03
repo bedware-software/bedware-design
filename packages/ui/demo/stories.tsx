@@ -5,7 +5,7 @@ import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
-  ListRow, Menu, MenuHeader, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
+  ListRow, Menu, MenuHeader, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
   Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip,
 } from '../src'
 import { VimFormContext, VimFormHintBar, VimFormKeysHelp, VimFormLabels, VimSelect, useVimFormKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
@@ -150,6 +150,26 @@ function ToastDemo() {
         </Line>
       ))}
     </div>
+  )
+}
+
+function OverrideNoteDemo() {
+  const shield = svg(<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z" />, 16)
+  return (
+    <Panel style={{ maxWidth: 560 }}>
+      <PanelRow title="Use Vimperium password manager" description="Save and fill passwords for websites.">
+        <Switch checked={false} onChange={() => {}} label="Use Vimperium password manager" disabled />
+        <OverrideNote by="extension" icon={shield} action={<Button size="sm">Manage</Button>}>Bitwarden</OverrideNote>
+      </PanelRow>
+      <PanelRow title="Offer to save passwords" description="Ask after a website sign-in or password change.">
+        <Switch checked onChange={() => {}} label="Offer to save passwords" disabled />
+        <OverrideNote by="extension" icon={shield}>Bitwarden</OverrideNote>
+      </PanelRow>
+      <PanelRow title="Open palette" description="Shows the command palette over any window.">
+        <span style={{ display: 'inline-flex', gap: 4 }}><Kbd>Alt</Kbd><Kbd>Space</Kbd></span>
+        <OverrideNote by="remapper"><Kbd>Left Shift</Kbd>tap</OverrideNote>
+      </PanelRow>
+    </Panel>
   )
 }
 
@@ -559,6 +579,7 @@ export const stories: Story[] = [
   { name: 'Nav', title: 'Боковая навигация', group: 'Контейнеры', height: 240, subtitle: 'Пункты настроек, подписи групп, переключатель модуля', Demo: NavDemo },
   { name: 'Section', title: 'Заголовок раздела', group: 'Контейнеры', height: 330, subtitle: 'Над панелью без номера: раздел, подраздел, опасный', Demo: SectionDemo },
   { name: 'Notice', title: 'Уведомление', group: 'Контейнеры', height: 290, subtitle: 'Ошибка, предупреждение, вплотную к панели', Demo: NoticeDemo },
+  { name: 'OverrideNote', title: 'Пометка «перекрыто»', group: 'Контейнеры', height: 270, subtitle: 'Настройку задаёт кто-то снаружи: кто, чем, действие', Demo: OverrideNoteDemo },
   { name: 'Toast', title: 'Всплывающее уведомление', group: 'Контейнеры', height: 420, subtitle: 'Четыре вида: пластина, полоса, ярлык, черта; запись, ожидание, успех, ошибка', Demo: ToastDemo },
   { name: 'FormDialog', title: 'Диалог с формой', group: 'Контейнеры', height: 330, subtitle: 'Шапка с плашкой, поля, кнопки, полоса подсказок', Demo: FormDialogDemo },
   { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', height: 250, subtitle: 'Строка 32px со значком и пояснением; ярлык группы', Demo: ListRowDemo },
