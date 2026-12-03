@@ -154,6 +154,28 @@ if (checkOnly) {
   process.exit(0)
 }
 
+// Фавикон: пластина бренда, как у значков трея (сетка 36, срезы слева вверху и справа внизу, кромка снизу),
+// на ней «b» контуром JetBrains Mono ExtraBold — тем же шрифтом, что логотип (assets/glyphs.js).
+function favicon() {
+  const glyphs = Function('window', `${readFileSync(join(root, 'assets/glyphs.js'), 'utf8')}; return window.BW_GLYPHS;`)({}).jb800.glyphs
+  const color = (n) => {
+    const { value } = tokens.color.tokens.find((t) => t.name === n)
+    const v = typeof value === 'string' ? value : value.dark
+    if (!/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`library: цвет ${n} для фавикона — «${v}», ожидался #rrggbb`)
+    return v
+  }
+  // «b» в единицах шрифта: x 66…540, y −10…730 → 13×20 в сетке 36, по центру лица пластины (18, 16).
+  const s = 0.027
+  const at = `translate(${(18 - 303 * s).toFixed(2)} ${(16 + 360 * s).toFixed(2)}) scale(${s} -${s})`
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">',
+    `<polygon points="0,30 28,30 36,22 36,26 28,34 0,34" fill="${color('yellow-plate')}"/>`,
+    `<polygon points="8,2 36,2 36,22 28,30 0,30 0,10" fill="${color('yellow')}"/>`,
+    `<path transform="${at}" fill="${color('on-yellow')}" d="${glyphs.b}"/>`,
+    '</svg>\n',
+  ].join('')
+}
+
 // 6. Сайт.
 rmSync(site, { recursive: true, force: true })
 mkdirSync(site, { recursive: true })
@@ -173,6 +195,7 @@ copyFileSync(join(root, 'components/components.css'), join(site, 'components.css
 copyFileSync(join(root, 'library/library.css'), join(site, 'library.css'))
 copyFileSync(join(root, 'library/index.html'), join(site, 'index.html'))
 writeFileSync(join(site, '.nojekyll'), '')
+writeFileSync(join(site, 'favicon.svg'), favicon())
 const images = [...icons.apps, ...icons.plates, ...icons.tray.flatMap((t) => t.items), ...brand.logos, ...brand.art]
 for (const img of images) for (const f of [img.file, img.file2x].filter(Boolean)) {
   mkdirSync(dirname(join(site, f)), { recursive: true })
