@@ -263,6 +263,10 @@ const PENDING_CURSOR_MS = 1500
 /** How far scroll-down / scroll-up go: Vimium's step. */
 const SCROLL_STEP = 60
 
+/** How fast a scroll glides: each frame closes 1 − e^(−dt/GLIDE_MS) of the
+ *  gap to the goal — Vimperium's pages glide the same. */
+const GLIDE_MS = 70
+
 export class VimFormController {
   private enabled = false
   private root: HTMLElement | null = null
@@ -367,9 +371,15 @@ export class VimFormController {
     const onScrollOrResize = (): void => this.scheduleLabelRefresh(win)
     doc.addEventListener('scroll', onScrollOrResize, true)
     win.addEventListener('resize', onScrollOrResize)
+    // The wheel, a scrollbar drag or a click takes over from a glide.
+    win.addEventListener('wheel', this.stopGlide, { capture: true, passive: true })
+    win.addEventListener('mousedown', this.stopGlide, true)
     this.scan()
     return () => {
       observer.disconnect()
+      this.stopGlide()
+      win.removeEventListener('wheel', this.stopGlide, { capture: true })
+      win.removeEventListener('mousedown', this.stopGlide, true)
       root.removeEventListener('mousedown', onPointerOrFocus, true)
       root.removeEventListener('focusin', onPointerOrFocus)
       doc.removeEventListener('scroll', onScrollOrResize, true)
@@ -618,38 +628,107 @@ export class VimFormController {
   }
 
   /** The page scrolls, as a browser's would, and the cursor stays where it
-   *  is: by `by` pixels, or to its top or bottom. At once, not smoothly, so a
-   *  held key keeps up. */
+   *  is: by `by` pixels, or to its top or bottom. Smoothly, from where the
+   *  last press was going, so a held key keeps up. */
   private scroll(by: number | 'top' | 'bottom'): boolean {
     const scroller = this.scrollRoot ?? this.root?.ownerDocument.scrollingElement ?? null
     if (!scroller) return false
-    const top = by === 'top' ? 0 : by === 'bottom' ? scroller.scrollHeight : scroller.scrollTop + by
-    scroller.scrollTo({ top, behavior: 'instant' })
+    this.glideTo(scroller, (goal, max) => (by === 'top' ? 0 : by === 'bottom' ? max : goal + by))
     return true
   }
 
   /** Vim's <C-d> / <C-u>: the form scrolls half its height, and the cursor
-   *  goes to the control now where it was on the screen — or, at the end,
-   *  on by what couldn't be scrolled. */
+   *  goes to the control that will be where it was on the screen — or, at
+   *  the end, on by what couldn't be scrolled. Worked out at where the
+   *  glide ends, not at the frame now. */
   private halfPage(direction: 1 | -1): boolean {
     const scroller = this.scrollRoot
     if (!scroller || this.walk.length === 0) return false
     const half = scroller.clientHeight / 2
-    const anchor = this.cursorEl()?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().top
-    const before = scroller.scrollTop
-    scroller.scrollTop = before + direction * half
-    const scrolled = Math.abs(scroller.scrollTop - before)
-    const target = anchor + direction * (half - scrolled)
+    const now = scroller.scrollTop
+    const { from, goal } = this.glideTo(scroller, (g) => g + direction * half)
+    // A box's top on the screen once the area stands at `at` instead of now.
+    const topAt = (rect: DOMRect, at: number): number => rect.top + now - at
+    const cursorRect = this.cursorEl()?.getBoundingClientRect()
+    const anchor = cursorRect ? topAt(cursorRect, from) : scroller.getBoundingClientRect().top
+    const target = anchor + direction * (half - Math.abs(goal - from))
     let best = 0
     let bestDistance = Infinity
     this.walk.forEach((el, i) => {
-      const distance = Math.abs(el.getBoundingClientRect().top - target)
+      const distance = Math.abs(topAt(el.getBoundingClientRect(), goal) - target)
       if (distance < bestDistance) {
         best = i
         bestDistance = distance
       }
     })
-    return this.moveTo(best)
+    this.place(best)
+    this.mark()
+    this.publish()
+    // On the screen when the glide ends: the goal moves the least it must.
+    const el = this.walk[best]
+    if (scroller.contains(el)) {
+      const box = scroller.getBoundingClientRect()
+      const rect = el.getBoundingClientRect()
+      const top = topAt(rect, goal)
+      const bottom = top + rect.height
+      if (top < box.top) this.glideTo(scroller, (g) => g - (box.top - top))
+      else if (bottom > box.bottom) this.glideTo(scroller, (g) => g + Math.min(bottom - box.bottom, top - box.top))
+    }
+    return true
+  }
+
+  // ── Gliding ──
+
+  private glide: { el: Element; pos: number; goal: number; last: number } | null = null
+  private glideFrame: number | null = null
+  private glideWin: RealmWindow | null = null
+
+  /** Scrolls `el` smoothly to `next(goal, max)`, `goal` being where it's
+   *  going already (a press before this one), else where it is. Each frame
+   *  closes part of the gap, so a press keeps the speed it's pressed at.
+   *  Returns the goal before and after. */
+  private glideTo(el: Element, next: (goal: number, max: number) => number): { from: number; goal: number } {
+    const win = realmOf(el)
+    const g0 = this.glide
+    if (!g0 || g0.el !== el || Math.abs(el.scrollTop - g0.pos) > 2) {
+      this.stopGlide()
+      this.glide = { el, pos: el.scrollTop, goal: el.scrollTop, last: 0 }
+    }
+    const g = this.glide!
+    const from = g.goal
+    const max = Math.max(0, el.scrollHeight - el.clientHeight)
+    g.goal = Math.max(0, Math.min(max, next(g.goal, max)))
+    if (win && !win.closed && this.glideFrame === null) {
+      this.glideWin = win
+      this.glideFrame = win.requestAnimationFrame(this.stepGlide)
+    }
+    return { from, goal: g.goal }
+  }
+
+  private stepGlide = (now: number): void => {
+    this.glideFrame = null
+    const g = this.glide
+    // Gone, or scrolled by something else since the last frame (a click on
+    // a control, the cursor brought into view): that position stands.
+    if (!g || !g.el.isConnected || (g.last && Math.abs(g.el.scrollTop - g.pos) > 2)) {
+      this.glide = null
+      return
+    }
+    const dt = g.last ? now - g.last : 16
+    g.last = now
+    g.pos += (g.goal - g.pos) * (1 - Math.exp(-dt / GLIDE_MS))
+    if (Math.abs(g.goal - g.pos) < 0.5) g.pos = g.goal
+    // 'instant': a page's own `scroll-behavior: smooth` would animate each frame again.
+    g.el.scrollTo({ top: g.pos, behavior: 'instant' })
+    if (g.pos === g.goal) this.glide = null
+    else if (this.glideWin && !this.glideWin.closed) this.glideFrame = this.glideWin.requestAnimationFrame(this.stepGlide)
+  }
+
+  /** The wheel, a scrollbar drag, a click: the glide gives way. */
+  private stopGlide = (): void => {
+    if (this.glideFrame !== null && this.glideWin && !this.glideWin.closed) this.glideWin.cancelAnimationFrame(this.glideFrame)
+    this.glideFrame = null
+    this.glide = null
   }
 
   /** Half the scrolling area's height. */
