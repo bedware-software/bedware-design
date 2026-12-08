@@ -383,7 +383,7 @@
 
 ### Служебное без вида — `#helpers`
 
-- @bedware/ui/vim-form: DEFAULT_VIM_FORM_BINDINGS, DEFAULT_VIM_FORM_KEYMAP, KeySequencer, LEAVE_INSERT_CAP, MAX_COUNT, SEQUENCE_JOIN, VIM_FORM_COMMAND_LABELS, VIM_FORM_COUNTABLE, VIM_FORM_REPEATABLE, VIM_FORM_TEXTS, VimFormContext, VimFormController, bindKeys, createVimKeymap, displayKeySequence, formatKeySequence, hintAlphabet, hintIndex, hintLabels, inferItemKind, isCopyKey, isCtrlToken, isEscapeKey, isLeaveInsertKey, isTypingElement, keyTokenFromEvent, keysFor, matchKeys, nearestCell, parseKeySequence, runTimes, setItemStepper, stepIndex, stepRangeValue, timesFor, useKeySequence, usePopupHints, usePopupVimMode, useVimForm, useVimFormHints, useVimFormKeys, useVimFormLabelCount, useVimFormMode, useVimFormSnapshot, vimFormCommandsInOrder, vimFormKeymap, vimKeyCaps, vimKeyCapsAll, withHints
+- @bedware/ui/vim-form: DEFAULT_VIM_FORM_BINDINGS, DEFAULT_VIM_FORM_KEYMAP, KeySequencer, LEAVE_INSERT_CAP, MAX_COUNT, SEQUENCE_JOIN, VIM_FORM_COMMAND_LABELS, VIM_FORM_COUNTABLE, VIM_FORM_REPEATABLE, VIM_FORM_SCROLL_COMMANDS, VIM_FORM_TEXTS, VimFormContext, VimFormController, bindKeys, createVimKeymap, displayKeySequence, formatKeySequence, hintAlphabet, hintIndex, hintLabels, inferItemKind, isCopyKey, isCtrlToken, isEscapeKey, isLeaveInsertKey, isTypingElement, keyTokenFromEvent, keysFor, matchKeys, nearestCell, parseKeySequence, runTimes, setItemStepper, stepIndex, stepRangeValue, timesFor, useKeySequence, usePopupHints, usePopupVimMode, useVimForm, useVimFormHints, useVimFormKeys, useVimFormLabelCount, useVimFormMode, useVimFormSnapshot, vimFormCommandsInOrder, vimFormKeymap, vimKeyCaps, vimKeyCapsAll, withHints
 
 ## Иконки — `#icons`
 

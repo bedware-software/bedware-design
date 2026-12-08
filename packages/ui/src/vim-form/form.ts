@@ -38,6 +38,10 @@ import { createContext, useLayoutEffect, useMemo, useSyncExternalStore } from 'r
  *  the app's log. None by default. */
 export type VimFormWarn = (message: string, ...details: unknown[]) => void
 
+/** Which controls wear labels: all of them (the default), or only those on the screen —
+ *  then there are fewer of them than free letters, and their labels stay short. */
+export type VimFormLabelMode = 'all' | 'visible'
+
 export type VimItemKind = 'toggle' | 'segment' | 'select' | 'range' | 'text' | 'row' | 'button'
 
 const DECLARED_KINDS = new Set<VimItemKind>(['toggle', 'segment', 'select', 'range', 'text', 'row', 'button'])
@@ -129,6 +133,12 @@ function isDisabled(el: Element): boolean {
 
 function usable(el: Element): boolean {
   return isShown(el) && !isDisabled(el)
+}
+
+interface Area { top: number; left: number; bottom: number; right: number }
+
+function overlaps(r: Area, area: Area): boolean {
+  return r.bottom > area.top && r.top < area.bottom && r.right > area.left && r.left < area.right
 }
 
 /** A row's cells — its own, not those of a row inside it. */
@@ -250,13 +260,19 @@ const EMPTY_SNAPSHOT: VimFormSnapshot = {
  *  later. */
 const PENDING_CURSOR_MS = 1500
 
+/** How far scroll-down / scroll-up go: Vimium's step. */
+const SCROLL_STEP = 60
+
 export class VimFormController {
   private enabled = false
   private root: HTMLElement | null = null
   private scrollRoot: HTMLElement | null = null
   private walk: Element[] = []
   private ids: string[] = []
+  private nowalk: Element[] = []
   private labelEls: Element[] = []
+  private labelsMode: VimFormLabelMode
+  private refreshFrame: number | null = null
   private cursorId: string | null = null
   private cursorIndex = 0
   private cellIndex = 0
@@ -271,8 +287,16 @@ export class VimFormController {
   /** The app's log for the controller's warnings; may be set at any time. */
   warn: VimFormWarn | undefined
 
-  constructor(options: { warn?: VimFormWarn } = {}) {
+  constructor(options: { warn?: VimFormWarn; labels?: VimFormLabelMode } = {}) {
     this.warn = options.warn
+    this.labelsMode = options.labels ?? 'all'
+  }
+
+  /** Which controls wear labels; changing it looks the form over again. */
+  setLabels(mode: VimFormLabelMode): void {
+    if (this.labelsMode === mode) return
+    this.labelsMode = mode
+    this.scan()
   }
 
   // ── For React ──
@@ -315,6 +339,7 @@ export class VimFormController {
     if (!root) {
       this.walk = []
       this.ids = []
+      this.nowalk = []
       this.labelEls = []
       this.publish()
       return () => {}
@@ -336,20 +361,33 @@ export class VimFormController {
     const onPointerOrFocus = (e: Event): void => this.cursorToElement(e.target)
     root.addEventListener('mousedown', onPointerOrFocus, true)
     root.addEventListener('focusin', onPointerOrFocus)
+    // With labels on the screen only, scrolling (the form, or anything in it — so
+    // capture) and resizing change which those are: looked at once a frame.
+    const doc = root.ownerDocument
+    const onScrollOrResize = (): void => this.scheduleLabelRefresh(win)
+    doc.addEventListener('scroll', onScrollOrResize, true)
+    win.addEventListener('resize', onScrollOrResize)
     this.scan()
     return () => {
       observer.disconnect()
       root.removeEventListener('mousedown', onPointerOrFocus, true)
       root.removeEventListener('focusin', onPointerOrFocus)
+      doc.removeEventListener('scroll', onScrollOrResize, true)
+      win.removeEventListener('resize', onScrollOrResize)
       // The popup may be gone already, its window with it.
-      if (this.scanTimer !== null && !win.closed) win.clearTimeout(this.scanTimer)
+      if (!win.closed) {
+        if (this.scanTimer !== null) win.clearTimeout(this.scanTimer)
+        if (this.refreshFrame !== null) win.cancelAnimationFrame(this.refreshFrame)
+      }
       this.scanTimer = null
+      this.refreshFrame = null
       this.unmark()
       if (this.root === root) {
         this.root = null
         this.scrollRoot = null
         this.walk = []
         this.ids = []
+        this.nowalk = []
         this.labelEls = []
         this.publish()
       }
@@ -393,13 +431,53 @@ export class VimFormController {
     const found = Array.from(root.querySelectorAll('[data-vim-item]')).filter(usable)
     this.walk = found.filter((el) => !el.hasAttribute('data-vim-nowalk'))
     this.ids = this.walk.map((el) => el.getAttribute('data-vim-item') ?? '')
-    // The section tabs first: their labels then stay the same section to
-    // section.
-    this.labelEls = [...found.filter((el) => el.hasAttribute('data-vim-nowalk')), ...this.walk]
+    this.nowalk = found.filter((el) => el.hasAttribute('data-vim-nowalk'))
+    this.labelEls = this.labelled()
     this.resolveCursor()
     this.mark()
     this.publish()
     this.layoutListeners.forEach((l) => l())
+  }
+
+  /** The controls that wear labels. The section tabs first: their labels
+   *  then stay the same section to section. */
+  private labelled(): Element[] {
+    const all = [...this.nowalk, ...this.walk]
+    return this.labelsMode === 'visible' ? all.filter((el) => this.isVisible(el)) : all
+  }
+
+  /** What of the screen `el` is seen through: the scrolling area's visible
+   *  part for what's in it, else the window. */
+  private areaFor(el: Element): Area | null {
+    const win = realmOf(el)
+    if (!win) return null
+    const screen: Area = { top: 0, left: 0, bottom: win.innerHeight, right: win.innerWidth }
+    const scroller = this.scrollRoot
+    if (!scroller || !scroller.contains(el)) return screen
+    const box = scroller.getBoundingClientRect()
+    return {
+      top: Math.max(screen.top, box.top), left: Math.max(screen.left, box.left),
+      bottom: Math.min(screen.bottom, box.bottom), right: Math.min(screen.right, box.right),
+    }
+  }
+
+  /** Any of `el` is on the screen. */
+  private isVisible(el: Element): boolean {
+    const area = this.areaFor(el)
+    return !!area && overlaps(el.getBoundingClientRect(), area)
+  }
+
+  /** The labels again once this frame is drawn — for labels on the screen
+   *  only, which scrolling changes. */
+  private scheduleLabelRefresh(win: RealmWindow): void {
+    if (this.labelsMode !== 'visible' || !this.enabled || win.closed || this.refreshFrame !== null) return
+    this.refreshFrame = win.requestAnimationFrame(() => {
+      this.refreshFrame = null
+      if (!this.root) return
+      this.labelEls = this.labelled()
+      this.publish()
+      this.layoutListeners.forEach((l) => l())
+    })
   }
 
   private resolveCursor(): void {
@@ -528,8 +606,26 @@ export class VimFormController {
   }
 
   private moveBy(delta: number): boolean {
-    const from = this.cursorEl() ? this.cursorIndex : -1
+    const el = this.cursorEl()
+    // Scrolled off the screen (by the scrolling keys): the cursor comes back
+    // onto it — the first control on it going down, the last going up.
+    if (el && this.scrollRoot?.contains(el) && !this.isVisible(el)) {
+      const seen = this.walk.flatMap((item, i) => (this.isVisible(item) ? [i] : []))
+      if (seen.length > 0) return this.moveTo(delta > 0 ? seen[0] : seen[seen.length - 1])
+    }
+    const from = el ? this.cursorIndex : -1
     return this.moveTo(stepIndex(from, this.walk.length, delta, false))
+  }
+
+  /** The page scrolls, as a browser's would, and the cursor stays where it
+   *  is: by `by` pixels, or to its top or bottom. At once, not smoothly, so a
+   *  held key keeps up. */
+  private scroll(by: number | 'top' | 'bottom'): boolean {
+    const scroller = this.scrollRoot ?? this.root?.ownerDocument.scrollingElement ?? null
+    if (!scroller) return false
+    const top = by === 'top' ? 0 : by === 'bottom' ? scroller.scrollHeight : scroller.scrollTop + by
+    scroller.scrollTo({ top, behavior: 'instant' })
+    return true
   }
 
   /** Vim's <C-d> / <C-u>: the form scrolls half its height, and the cursor
@@ -554,6 +650,12 @@ export class VimFormController {
       }
     })
     return this.moveTo(best)
+  }
+
+  /** Half the scrolling area's height. */
+  private halfHeight(): number {
+    const scroller = this.scrollRoot ?? this.root?.ownerDocument.scrollingElement
+    return scroller ? Math.round(scroller.clientHeight / 2) : 0
   }
 
   /** The cursor to the control `target` is (in), if it's one of the walk's. */
@@ -726,6 +828,12 @@ export class VimFormController {
       case 'cursor-last': return this.moveTo(this.walk.length - 1)
       case 'half-page-down': return this.halfPage(1)
       case 'half-page-up': return this.halfPage(-1)
+      case 'scroll-down': return this.scroll(SCROLL_STEP)
+      case 'scroll-up': return this.scroll(-SCROLL_STEP)
+      case 'scroll-half-down': return this.scroll(this.halfHeight())
+      case 'scroll-half-up': return this.scroll(-this.halfHeight())
+      case 'scroll-top': return this.scroll('top')
+      case 'scroll-bottom': return this.scroll('bottom')
       case 'value-next': return this.adjust(1, false)
       case 'value-prev': return this.adjust(-1, false)
       case 'value-next-big': return this.adjust(1, true)
@@ -767,16 +875,19 @@ function focusControl(el: Element): void {
  * section shown) starts the cursor again at the top. Run the keymap's
  * commands through `run`, a label's through `pickLabel`.
  */
-export function useVimForm({ enabled, root, scrollRoot, resetKey, warn }: {
+export function useVimForm({ enabled, root, scrollRoot, resetKey, warn, labels = 'all' }: {
   enabled: boolean
   root: HTMLElement | null
   scrollRoot: HTMLElement | null
   resetKey?: unknown
   /** The app's log for the controller's warnings. */
   warn?: VimFormWarn
+  /** Which controls wear labels: all (the default) or those on the screen. */
+  labels?: VimFormLabelMode
 }): VimFormController {
-  const form = useMemo(() => new VimFormController(), [])
+  const form = useMemo(() => new VimFormController({ labels }), [])
   form.warn = warn
+  useLayoutEffect(() => form.setLabels(labels), [form, labels])
   useLayoutEffect(() => form.setEnabled(enabled), [form, enabled])
   useLayoutEffect(() => form.attach(root, scrollRoot), [form, root, scrollRoot])
   useLayoutEffect(() => form.restart(), [form, resetKey])

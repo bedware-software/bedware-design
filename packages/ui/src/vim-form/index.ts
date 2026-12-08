@@ -7,7 +7,7 @@ export {
   type VimKeymap, type VimKeymapEntries, type KeymapMatch, type KeyEventLike,
 } from './keys'
 export {
-  DEFAULT_VIM_FORM_BINDINGS, DEFAULT_VIM_FORM_KEYMAP, VIM_FORM_COMMAND_LABELS, createVimKeymap, vimFormKeymap, vimFormCommandsInOrder,
+  DEFAULT_VIM_FORM_BINDINGS, DEFAULT_VIM_FORM_KEYMAP, VIM_FORM_COMMAND_LABELS, VIM_FORM_SCROLL_COMMANDS, createVimKeymap, vimFormKeymap, vimFormCommandsInOrder,
   type VimKeyBinding, type VimFormCommand,
 } from './keymap'
 export {
@@ -19,7 +19,7 @@ export { hintAlphabet, hintLabels, withHints, hintIndex, useVimFormHints, usePop
 export {
   VimFormController, VimFormContext, useVimForm, useVimFormSnapshot, useVimFormLabelCount, setItemStepper,
   inferItemKind, stepIndex, stepRangeValue, nearestCell,
-  type VimItemKind, type KindSource, type VimFormOverlay, type VimFormSnapshot, type VimFormWarn,
+  type VimItemKind, type KindSource, type VimFormOverlay, type VimFormSnapshot, type VimFormWarn, type VimFormLabelMode,
 } from './form'
 export { useVimFormKeys, type VimFormKeysOptions, type VimFormKeys } from './useVimFormKeys'
 export {

@@ -18,6 +18,7 @@ export interface VimKeyBinding {
  *  Приложение вправе добавлять свои: неизвестную команду получает его `onCommand`. */
 export type VimFormCommand =
   | 'cursor-down' | 'cursor-up' | 'cursor-first' | 'cursor-last' | 'half-page-down' | 'half-page-up'
+  | 'scroll-down' | 'scroll-up' | 'scroll-half-down' | 'scroll-half-up' | 'scroll-top' | 'scroll-bottom'
   | 'section-next' | 'section-prev'
   | 'value-next' | 'value-prev' | 'value-next-big' | 'value-prev-big'
   | 'activate' | 'toggle' | 'insert-mode' | 'filter'
@@ -103,6 +104,12 @@ export const VIM_FORM_COMMAND_LABELS: Readonly<Record<string, string>> = {
   'cursor-last': 'Last setting',
   'half-page-down': 'Half a page down',
   'half-page-up': 'Half a page up',
+  'scroll-down': 'Scroll down',
+  'scroll-up': 'Scroll up',
+  'scroll-half-down': 'Scroll half a page down',
+  'scroll-half-up': 'Scroll half a page up',
+  'scroll-top': 'Scroll to the top',
+  'scroll-bottom': 'Scroll to the bottom',
   'section-next': 'Next section',
   'section-prev': 'Previous section',
   'value-next': 'Next choice · switch on · slider up · the row\'s next button',
@@ -119,7 +126,15 @@ export const VIM_FORM_COMMAND_LABELS: Readonly<Record<string, string>> = {
   help: 'All the keys',
 }
 
-/** Команды формы в том порядке, в каком их перечисляет таблица клавиш. */
-export function vimFormCommandsInOrder(): string[] {
-  return Object.keys(VIM_FORM_COMMAND_LABELS)
+/** Команды прокрутки страницы (курсор не двигают). В раскладке по умолчанию их нет: приложение
+ *  привязывает их само, когда страница прокручивается, а курсор ходит стрелками. */
+export const VIM_FORM_SCROLL_COMMANDS: readonly string[] = [
+  'scroll-down', 'scroll-up', 'scroll-half-down', 'scroll-half-up', 'scroll-top', 'scroll-bottom',
+]
+
+/** Команды формы в том порядке, в каком их перечисляет таблица клавиш. Команды прокрутки — только
+ *  с `scroll: true` (по умолчанию их клавиш нет, и строки таблицы были бы пустыми). */
+export function vimFormCommandsInOrder({ scroll = false }: { scroll?: boolean } = {}): string[] {
+  const skip = scroll ? new Set<string>() : new Set(VIM_FORM_SCROLL_COMMANDS)
+  return Object.keys(VIM_FORM_COMMAND_LABELS).filter((command) => !skip.has(command))
 }

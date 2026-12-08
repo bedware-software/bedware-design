@@ -19,12 +19,14 @@ export type VimMode = 'command' | 'insert'
  *  walks on, a slider keeps sliding. */
 export const VIM_FORM_REPEATABLE: ReadonlySet<string> = new Set([
   'cursor-down', 'cursor-up', 'half-page-down', 'half-page-up',
+  'scroll-down', 'scroll-up', 'scroll-half-down', 'scroll-half-up',
   'value-next', 'value-prev', 'value-next-big', 'value-prev-big',
 ])
 
-/** A form's commands a count repeats (5j): moving the cursor. */
+/** A form's commands a count repeats (5j): moving the cursor, scrolling the page. */
 export const VIM_FORM_COUNTABLE: ReadonlySet<string> = new Set([
   'cursor-down', 'cursor-up', 'half-page-down', 'half-page-up',
+  'scroll-down', 'scroll-up', 'scroll-half-down', 'scroll-half-up',
 ])
 
 export interface KeySequenceOptions {
