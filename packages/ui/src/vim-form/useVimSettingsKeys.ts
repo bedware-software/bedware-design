@@ -40,12 +40,17 @@ export interface VimSettingsKeysOptions extends KeySequenceOptions {
   listKeymap?: VimKeymap
   /** Какие настройки раздела с метками; по умолчанию 'visible' — только на экране, по букве. */
   labels?: VimFormLabelMode
-  /** Команда, которую хук сам не выполняет (save, discard, filter, свои). true — принята;
-   *  иначе в разделе её получает форма. Вызывается и для section-next / section-prev, до хука. */
+  /** Каждая команда сначала идёт сюда (метки `hint-<n>` и section-* тоже), кроме тех, что
+   *  глушит открытая таблица клавиш. true — принята, хук её больше не трогает; иначе хук делает
+   *  своё (буквы, листание, вход), а в разделе остальное получает форма. */
   onCommand?: (command: string, zone: VimSettingsZone) => boolean | void
   /** Esc для своих слоёв приложения (результаты поиска, предупреждение о несохранённом): зовётся
    *  после открытого списка и таблицы клавиш, до «раздел → список». true — Esc принят. */
   escapeFirst?: (zone: VimSettingsZone) => boolean
+  /** true — действует раскладка раздела, а место (`zone`) не меняется: пока поверх списка
+   *  показаны результаты поиска приложения. Форма при этом остаётся выключенной, если место —
+   *  список; её открытый слой (form.openOverlay) команды получает и так. */
+  sectionKeys?: boolean
   /** Esc в списке, когда закрывать больше нечего: обычно закрыть окно. */
   onEscape?: () => void
   /** true — Esc в текстовом поле только выходит из поля (в COMMAND). */
@@ -63,6 +68,8 @@ export interface VimSettingsKeys {
   mode: VimMode | null
   pending: string
   zone: VimSettingsZone
+  /** Чьи клавиши действуют: `zone`, или 'section', пока `sectionKeys`. По нему рисуются подсказки. */
+  keysZone: VimSettingsZone
   /** Сменить место (обычный setState, ссылка постоянная). Перед `form.requestCursor` оберните во
    *  flushSync: выключенная форма отдаёт элементу фокус вместо курсора. */
   setZone: (zone: VimSettingsZone) => void
@@ -94,7 +101,7 @@ export function useVimSettingsKeys({
   enabled = true, win = typeof window === 'undefined' ? null : window, open = true,
   root, scrollRoot, sections, current, onSection, initialZone = 'list',
   keymap: sectionKeymap = DEFAULT_VIM_SETTINGS_SECTION_KEYMAP, listKeymap = DEFAULT_VIM_SETTINGS_LIST_KEYMAP,
-  labels: labelMode = 'visible', onCommand, escapeFirst, onEscape, escapeLeavesField = false, passThrough, box, warn,
+  labels: labelMode = 'visible', sectionKeys = false, onCommand, escapeFirst, onEscape, escapeLeavesField = false, passThrough, box, warn,
   repeatable, countable,
 }: VimSettingsKeysOptions): VimSettingsKeys {
   const [zone, setZoneState] = useState<VimSettingsZone>(initialZone)
@@ -106,6 +113,8 @@ export function useVimSettingsKeys({
     if (open) setZoneState(initialZone)
   }
   const inList = zone === 'list'
+  // Где читаются клавиши: место, или раздел поверх списка, пока показан поиск приложения.
+  const keysInList = inList && !sectionKeys
 
   const form = useVimForm({ enabled: enabled && !inList, root, scrollRoot, resetKey: current, labels: labelMode, warn })
   const labelCount = useVimFormLabelCount(form)
@@ -120,8 +129,8 @@ export function useVimSettingsKeys({
   const helpOpenRef = useRef(helpOpen)
   helpOpenRef.current = helpOpen
   // Клавиши читаются в обработчиках окна: всё, что они трогают, — свежее, через ref.
-  const live = useRef({ zone, sections, current, onSection, onCommand, escapeFirst, onEscape })
-  live.current = { zone, sections, current, onSection, onCommand, escapeFirst, onEscape }
+  const live = useRef({ zone, keysInList, sections, current, onSection, onCommand, escapeFirst, onEscape })
+  live.current = { zone, keysInList, sections, current, onSection, onCommand, escapeFirst, onEscape }
 
   const setZone = setZoneState
 
@@ -136,11 +145,14 @@ export function useVimSettingsKeys({
   }, [scrollRoot])
 
   const run = (command: string): void => {
-    const { zone: at, sections: list, current: shown } = live.current
+    const { zone: at, keysInList: list, sections: all, current: shown } = live.current
+    // Пока открыта таблица клавиш, под ней ничего не двигается: закрыть — «?» или Esc.
+    if (helpOpenRef.current && command !== 'help') return
+    if (live.current.onCommand?.(command, at) === true) return
     const hinted = hintIndex(command)
     if (hinted !== null) {
-      if (at === 'list') {
-        const section = list[hinted]
+      if (list) {
+        const section = all[hinted]
         if (section) {
           live.current.onSection(section.id)
           setZone('section')
@@ -150,17 +162,13 @@ export function useVimSettingsKeys({
       if (!form.getSnapshot().overlayOpen) form.pickLabel(hinted)
       return
     }
-    if (command === 'help') {
-      setHelpOpen((shown) => !shown)
-      return
-    }
-    // Пока открыта таблица клавиш, под ней ничего не двигается: закрыть — «?» или Esc.
-    if (helpOpenRef.current) return
-    if (live.current.onCommand?.(command, at) === true) return
     switch (command) {
+      case 'help':
+        setHelpOpen((open) => !open)
+        return
       case 'section-next':
       case 'section-prev': {
-        const next = stepVimSettingsSection(list, shown, command === 'section-next' ? 1 : -1)
+        const next = stepVimSettingsSection(all, shown, command === 'section-next' ? 1 : -1)
         if (next !== undefined) live.current.onSection(next)
         return
       }
@@ -168,8 +176,8 @@ export function useVimSettingsKeys({
         setZone('section')
         return
     }
-    if (at === 'list') return
-    // Открытый список (VimSelect) шагает по j / k, как по стрелкам.
+    if (list) return
+    // Открытый слой (VimSelect, поиск приложения) шагает по j / k, как по стрелкам.
     const step = SCROLL_TO_CURSOR[command]
     if (step && form.getSnapshot().overlayOpen) {
       form.run(step)
@@ -195,7 +203,7 @@ export function useVimSettingsKeys({
   }
 
   const vim = useVimFormMode({
-    keymap: enabled ? (inList ? listHinted : hints.keymap) : null,
+    keymap: enabled ? (keysInList ? listHinted : hints.keymap) : null,
     popup: win,
     box,
     open,
@@ -213,10 +221,11 @@ export function useVimSettingsKeys({
     mode: vim.mode,
     pending: vim.pending,
     zone,
+    keysZone: keysInList ? 'list' : 'section',
     setZone,
-    labels: inList ? [] : hints.labels,
+    labels: keysInList ? [] : hints.labels,
     sectionLabels,
-    keymap: enabled ? (inList ? listKeymap : sectionKeymap) : null,
+    keymap: enabled ? (keysInList ? listKeymap : sectionKeymap) : null,
     sectionKeymap,
     listKeymap,
     helpOpen,

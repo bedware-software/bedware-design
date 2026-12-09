@@ -15,8 +15,9 @@ import { KeysHelp, VIM_FORM_TEXTS, VimFormHintBar, VimFormKeysHelp, type VimForm
 const textsWith = (texts?: Partial<VimFormTexts>): VimFormTexts => (texts ? { ...VIM_FORM_TEXTS, ...texts } : VIM_FORM_TEXTS)
 
 /** Буква раздела над левым верхним углом его значка, там же, где метка настройки. Кладётся внутрь
- *  NavItem; видна только в COMMAND. Список, который прокручивается, обрезает то, что выступает
- *  влево: дайте прокручиваемой коробке 8px слева. */
+ *  NavItem (он `position: relative`); видна только в COMMAND. Выступает за пункт на 6px влево и на
+ *  7px вверх (.bw-vimlabel--section): прокручиваемый список это обрезает — родителю нужно место,
+ *  например 8px слева у прокручиваемой коробки. */
 export function VimSectionLetter({ label, mode, pending = '' }: {
   label?: string
   mode: VimMode | null
@@ -46,7 +47,7 @@ export function VimSettingsHintBar({ vim, texts, rowHints, escapeLeavesField, ch
   const { overlayOpen } = useVimFormSnapshot(vim.form)
   const t = textsWith(texts)
   if (!vim.mode) return null
-  if (vim.zone === 'list' && vim.mode === 'command') {
+  if (vim.keysZone === 'list' && vim.mode === 'command') {
     const caps = (...commands: string[]): string[] => vimKeyCaps(vim.listKeymap, ...commands)
     return (
       <HintBar wrap className={className}>
@@ -69,7 +70,7 @@ export function VimSettingsHintBar({ vim, texts, rowHints, escapeLeavesField, ch
       rowHints={rowHints}
       className={className}
       // Esc из раздела — в список; из открытого списка — закрыть список.
-      texts={overlayOpen || vim.zone === 'list' ? texts : { ...texts, close: t.sections }}
+      texts={overlayOpen || vim.keysZone === 'list' ? texts : { ...texts, close: t.sections }}
     >
       <Hint label={t.scroll} keys={vimKeyCaps(vim.sectionKeymap, 'scroll-down', 'scroll-up')} />
       {children}
@@ -92,7 +93,7 @@ export function VimSettingsKeysHelp({ vim, listCommands, commands, commandLabels
   if (!vim.helpOpen) return null
   const t = textsWith(texts)
   const close = (): void => vim.setHelpOpen(false)
-  if (vim.zone === 'list') {
+  if (vim.keysZone === 'list') {
     return (
       <KeysHelp
         title={t.helpTitle}
