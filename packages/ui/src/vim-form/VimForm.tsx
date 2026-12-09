@@ -43,6 +43,16 @@ export interface VimFormTexts {
   helpClose: string
   /** Строка таблицы клавиш о метках. */
   goToLabel: string
+  /** Окно настроек (VimSettingsHintBar, VimSettingsKeysHelp): прокрутка раздела. */
+  scroll: string
+  /** Войти в раздел из списка. */
+  intoSection: string
+  /** Esc из раздела — назад в список. */
+  sections: string
+  /** Строка таблицы клавиш списка о буквах разделов. */
+  sectionLetterHelp: string
+  /** Примечание под таблицей клавиш раздела. */
+  backToSectionsHelp: string
 }
 
 export const VIM_FORM_TEXTS: VimFormTexts = {
@@ -68,6 +78,11 @@ export const VIM_FORM_TEXTS: VimFormTexts = {
   helpTitle: 'Keyboard shortcuts',
   helpClose: 'Close keyboard shortcuts',
   goToLabel: 'Go to a setting by its label',
+  scroll: 'Scroll',
+  intoSection: 'Into it',
+  sections: 'Sections',
+  sectionLetterHelp: 'Into a section by its letter',
+  backToSectionsHelp: 'Esc — back to the sections.',
 }
 
 const textsWith = (texts?: Partial<VimFormTexts>): VimFormTexts => (texts ? { ...VIM_FORM_TEXTS, ...texts } : VIM_FORM_TEXTS)

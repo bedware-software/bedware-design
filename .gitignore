@@ -3,3 +3,4 @@ node_modules/
 packages/ui/dist/
 packages/ui/demo/build/
 site/
+packages/ui/test/.out/

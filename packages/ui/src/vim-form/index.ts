@@ -27,3 +27,11 @@ export {
   type VimFormTexts, type VimFormRowHint,
 } from './VimForm'
 export { VimSelect, type VimSelectProps, type VimSelectOption } from './VimSelect'
+export {
+  VIM_SETTINGS_SCROLL_BINDINGS, VIM_SETTINGS_LIST_BINDINGS, VIM_SETTINGS_LIST_COMMAND_LABELS,
+  DEFAULT_VIM_SETTINGS_SECTION_KEYMAP, DEFAULT_VIM_SETTINGS_LIST_KEYMAP,
+  vimSettingsSectionKeymap, vimSettingsListKeymap, vimSettingsSectionLabels, stepVimSettingsSection,
+  type VimSettingsZone, type VimSettingsSection,
+} from './settings'
+export { useVimSettingsKeys, type VimSettingsKeysOptions, type VimSettingsKeys } from './useVimSettingsKeys'
+export { VimSectionLetter, VimSettingsHintBar, VimSettingsKeysHelp } from './VimSettings'

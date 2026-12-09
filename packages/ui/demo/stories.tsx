@@ -10,7 +10,7 @@ import {
   ListRow, Menu, MenuHeader, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
   Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip,
 } from '../src'
-import { VimFormContext, VimFormHintBar, VimFormKeysHelp, VimFormLabels, VimSelect, useVimFormKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
+import { VimFormContext, VimFormHintBar, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
 
 const Line = ({ cap, children }: { cap: string; children: ReactNode }) => (
   <div className="line"><span className="cap">{cap}</span>{children}</div>
@@ -567,17 +567,48 @@ const VIM_COMMAND_TEXTS: Record<string, string> = {
 const VIM_SECTIONS = [{ id: 'general', label: 'Основные', icon: icons.gear }, { id: 'commands', label: 'Команды', icon: icons.terminal }] as const
 const vimRow: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, font: '13px/16px var(--bw-font-sans)', color: 'var(--bw-text)' }
 
-function VimFormDemo() {
-  const [on, setOn] = useState(false)
-  const [section, setSection] = useState<(typeof VIM_SECTIONS)[number]['id']>('general')
-  const [root, setRoot] = useState<HTMLDivElement | null>(null)
-  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+/** Настройки раздела образца — общие для обоих образцов ниже. */
+function VimDemoSection({ section, setLast }: { section: string; setLast: (what: string) => void }) {
   const [autostart, setAutostart] = useState(true)
   const [theme, setTheme] = useState('dark')
   const [engine, setEngine] = useState('ddg')
   const [name, setName] = useState('Runwa')
   const [opacity, setOpacity] = useState(80)
   const [commands, setCommands] = useState(['Открыть проект', 'Новая заметка', 'Запустить сборку'])
+  return (
+    <>
+      {section === 'general' ? (
+        <>
+          <div style={vimRow}>Запускать при входе<Switch data-vim-item="general:autostart" checked={autostart} onChange={setAutostart} label="Запускать при входе" /></div>
+          <div style={vimRow}>Тема<Segmented data-vim-item="general:theme" size="sm" label="Тема" value={theme} onChange={setTheme} options={[{ value: 'dark', label: 'Тёмная' }, { value: 'light', label: 'Светлая' }, { value: 'system', label: 'Как в системе' }]} /></div>
+          <div style={vimRow}>Поиск<VimSelect vimItem="general:engine" label="Поисковая система" value={engine} onChange={setEngine} options={ENGINES} /></div>
+          <div style={vimRow}>Имя<span style={{ width: 200 }}><InputField data-vim-item="general:name" size="sm" value={name} onChange={(e) => setName(e.target.value)} aria-label="Имя" /></span></div>
+          <div style={vimRow}>Прозрачность<Slider data-vim-item="general:opacity" label="Прозрачность" value={opacity} onChange={setOpacity} /></div>
+          <div style={vimRow}><span /><Button data-vim-item="general:reset" onClick={() => { setAutostart(true); setTheme('dark'); setEngine('ddg'); setName('Runwa'); setOpacity(80); setLast('вернуть по умолчанию') }}>Вернуть по умолчанию</Button></div>
+        </>
+      ) : (
+        <>
+          {commands.map((command) => (
+            <div key={command} data-vim-item={`command:${command}`} data-vim-kind="row" style={{ ...vimRow, padding: '4px 8px' }}>
+              {command}
+              <span style={{ display: 'inline-flex', gap: 4 }}>
+                <IconButton size={24} data-vim-cell="edit" label="Изменить" onClick={() => setLast(`изменить «${command}»`)}>{icons.pencil(13)}</IconButton>
+                <IconButton size={24} danger data-vim-cell="remove" label="Удалить" onClick={() => { setCommands(commands.filter((c) => c !== command)); setLast(`удалить «${command}»`) }}>{icons.trash(13)}</IconButton>
+              </span>
+            </div>
+          ))}
+          <div style={vimRow}><span /><Button data-vim-item="commands:add" icon={icons.plus(13)} onClick={() => { setCommands([...commands, `Команда ${commands.length + 1}`]); setLast('добавить') }}>Добавить</Button></div>
+        </>
+      )}
+    </>
+  )
+}
+
+function VimFormDemo() {
+  const [on, setOn] = useState(false)
+  const [section, setSection] = useState<(typeof VIM_SECTIONS)[number]['id']>('general')
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const [last, setLast] = useState('')
   const vim = useVimFormKeys({
     enabled: on,
@@ -605,29 +636,7 @@ function VimFormDemo() {
               ))}
             </Nav>
             <div ref={setScroller} className="bw-scrollbars" style={{ position: 'relative', flex: 1, minWidth: 0, overflowY: 'auto', padding: 16, display: 'grid', gap: 14, alignContent: 'start' }}>
-              {section === 'general' ? (
-                <>
-                  <div style={vimRow}>Запускать при входе<Switch data-vim-item="general:autostart" checked={autostart} onChange={setAutostart} label="Запускать при входе" /></div>
-                  <div style={vimRow}>Тема<Segmented data-vim-item="general:theme" size="sm" label="Тема" value={theme} onChange={setTheme} options={[{ value: 'dark', label: 'Тёмная' }, { value: 'light', label: 'Светлая' }, { value: 'system', label: 'Как в системе' }]} /></div>
-                  <div style={vimRow}>Поиск<VimSelect vimItem="general:engine" label="Поисковая система" value={engine} onChange={setEngine} options={ENGINES} /></div>
-                  <div style={vimRow}>Имя<span style={{ width: 200 }}><InputField data-vim-item="general:name" size="sm" value={name} onChange={(e) => setName(e.target.value)} aria-label="Имя" /></span></div>
-                  <div style={vimRow}>Прозрачность<Slider data-vim-item="general:opacity" label="Прозрачность" value={opacity} onChange={setOpacity} /></div>
-                  <div style={vimRow}><span /><Button data-vim-item="general:reset" onClick={() => { setAutostart(true); setTheme('dark'); setEngine('ddg'); setName('Runwa'); setOpacity(80); setLast('вернуть по умолчанию') }}>Вернуть по умолчанию</Button></div>
-                </>
-              ) : (
-                <>
-                  {commands.map((command) => (
-                    <div key={command} data-vim-item={`command:${command}`} data-vim-kind="row" style={{ ...vimRow, padding: '4px 8px' }}>
-                      {command}
-                      <span style={{ display: 'inline-flex', gap: 4 }}>
-                        <IconButton size={24} data-vim-cell="edit" label="Изменить" onClick={() => setLast(`изменить «${command}»`)}>{icons.pencil(13)}</IconButton>
-                        <IconButton size={24} danger data-vim-cell="remove" label="Удалить" onClick={() => { setCommands(commands.filter((c) => c !== command)); setLast(`удалить «${command}»`) }}>{icons.trash(13)}</IconButton>
-                      </span>
-                    </div>
-                  ))}
-                  <div style={vimRow}><span /><Button data-vim-item="commands:add" icon={icons.plus(13)} onClick={() => { setCommands([...commands, `Команда ${commands.length + 1}`]); setLast('добавить') }}>Добавить</Button></div>
-                </>
-              )}
+              <VimDemoSection section={section} setLast={setLast} />
             </div>
           </div>
           {vim.mode
@@ -641,9 +650,60 @@ function VimFormDemo() {
   )
 }
 
+// Окно настроек в два места (useVimSettingsKeys): сначала список разделов с буквами, Enter или буква
+// входит в раздел; в разделе j/k прокручивают, ↓/↑ водят курсор по меткам на видимом; Esc — назад.
+const VIM_SETTINGS_SECTIONS = VIM_SECTIONS.map((s) => ({ id: s.id, name: s.label === 'Основные' ? 'General' : 'Commands' }))
+const VIM_SETTINGS_TEXTS: Partial<VimFormTexts> = { ...VIM_TEXTS, close: 'Выключить', scroll: 'Прокрутка', intoSection: 'Войти', sections: 'К разделам', sectionLetterHelp: 'Войти в раздел по его букве', backToSectionsHelp: 'Esc — назад к списку разделов.' }
+
+function VimSettingsDemo() {
+  const [on, setOn] = useState(false)
+  const [section, setSection] = useState<string>('general')
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const [last, setLast] = useState('')
+  const vim = useVimSettingsKeys({
+    enabled: on,
+    root: scroller,
+    scrollRoot: scroller,
+    sections: VIM_SETTINGS_SECTIONS,
+    current: section,
+    onSection: setSection,
+    escapeLeavesField: true,
+    onEscape: () => setOn(false),
+  })
+  return (
+    <>
+      <Line cap="клавиши"><Switch checked={on} onChange={setOn} label="Клавиши Vim в настройках" /><span className="cap" style={{ width: 'auto' }}>{on ? 'список: ↓ ↑, Enter, буква раздела; в разделе j k — прокрутка, ↓ ↑ — курсор, Esc — назад' : 'включите: сначала список разделов, потом раздел'}</span>{last && <span className="cap" style={{ width: 'auto' }}>нажато: {last}</span>}</Line>
+      <VimFormContext.Provider value={on ? vim.form : null}>
+        <div data-vim-form className="frame" style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: 330, maxWidth: 640, background: 'var(--bw-surface-2)' }}>
+          <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+            <Nav aria-label="Разделы" style={{ width: 160, flex: 'none', padding: 8, borderRight: '1px solid var(--bw-border)' }}>
+              {VIM_SECTIONS.map((s, i) => (
+                <NavItem key={s.id} icon={s.icon()} current={section === s.id} onClick={() => setSection(s.id)}>
+                  {s.label}
+                  {vim.zone === 'list' && <VimSectionLetter label={vim.sectionLabels[i]} mode={vim.mode} pending={vim.pending} />}
+                </NavItem>
+              ))}
+            </Nav>
+            <div ref={setScroller} className="bw-scrollbars" style={{ position: 'relative', flex: 1, minWidth: 0, overflowY: 'auto', padding: 16, display: 'grid', gap: 14, alignContent: 'start' }}>
+              <VimDemoSection section={section} setLast={setLast} />
+            </div>
+          </div>
+          {vim.mode
+            ? <VimSettingsHintBar vim={vim} texts={VIM_SETTINGS_TEXTS} escapeLeavesField />
+            : <HintBar><span>Клавиши выключены: форма как обычная, Tab ходит по элементам</span></HintBar>}
+          <VimSettingsKeysHelp vim={vim} commandLabels={{ ...VIM_COMMAND_TEXTS, 'section-open': 'Войти в раздел', 'scroll-down': 'Прокрутить вниз', 'scroll-up': 'Прокрутить вверх', 'scroll-half-down': 'Полстраницы вниз', 'scroll-half-up': 'Полстраницы вверх', 'scroll-top': 'В начало', 'scroll-bottom': 'В конец' }} texts={VIM_SETTINGS_TEXTS} />
+          <VimFormLabels form={vim.form} labels={vim.labels} mode={vim.mode} pending={vim.pending} />
+        </div>
+      </VimFormContext.Provider>
+    </>
+  )
+}
+
 const vimFormSamples: Sample[] = [
   bare('settings', 'Форма настроек с клавишами Vim', 'useVimFormKeys · <VimFormLabels> · <VimFormHintBar> · <VimFormKeysHelp> · <VimSelect> · data-vim-item',
     VimFormDemo, { wide: true }),
+  bare('settings-sections', 'Окно настроек: список разделов и раздел', 'useVimSettingsKeys · <VimSectionLetter> · <VimSettingsHintBar> · <VimSettingsKeysHelp> · <VimFormLabels>',
+    VimSettingsDemo, { wide: true }),
 ]
 
 export interface Story {
@@ -680,7 +740,7 @@ export const stories: Story[] = [
   { name: 'Select', title: 'Выпадающий список', group: 'Формы', tab: 'inputs', height: 260, subtitle: 'Кнопка-поле и список с клавиатурой', covers: ['Select', 'SelectList'], samples: selectSamples },
   { name: 'Segmented', title: 'Сегменты', group: 'Формы', tab: 'inputs', height: 235, subtitle: 'Один выбор из нескольких кнопок', covers: ['Segmented'], samples: segmentedSamples },
   { name: 'Switch', title: 'Переключатель', group: 'Формы', tab: 'inputs', height: 180, subtitle: 'Три размера, включён, выключен, недоступен', covers: ['Switch'], samples: switchSamples },
-  { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', tab: 'keyboard', height: 440, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш', covers: ['VimFormLabels', 'VimFormHintBar', 'VimFormCursorHints', 'VimFormKeysHelp', 'KeysHelp', 'VimSelect'], samples: vimFormSamples },
+  { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', tab: 'keyboard', height: 440, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш; окно настроек в два места — список разделов и раздел', covers: ['VimFormLabels', 'VimFormHintBar', 'VimFormCursorHints', 'VimFormKeysHelp', 'KeysHelp', 'VimSelect', 'VimSectionLetter', 'VimSettingsHintBar', 'VimSettingsKeysHelp'], samples: vimFormSamples },
   { name: 'Panel', title: 'Панель', group: 'Контейнеры', tab: 'panels', height: 350, subtitle: 'Шапка с плашкой, строки, выбранная строка, подвал', covers: ['Panel', 'PanelHeader', 'PanelRow', 'PanelFooter'], samples: panelSamples },
   { name: 'Menu', title: 'Меню', group: 'Контейнеры', tab: 'panels', height: 195, subtitle: 'Заголовок, значки, клавиши, разделитель, опасный и выключенный пункт; текущий, с действиями, подменю, акцентный', covers: ['Menu', 'MenuHeader', 'MenuItem', 'MenuSeparator'], wrap: topLine, samples: menuSamples },
   { name: 'Nav', title: 'Боковая навигация', group: 'Контейнеры', tab: 'panels', height: 240, subtitle: 'Пункты настроек, подписи групп, переключатель модуля', covers: ['Nav', 'NavGroup', 'NavItem'], samples: navSamples },

@@ -380,10 +380,11 @@
 | Имя | Код | Якорь |
 | --- | --- | --- |
 | Форма настроек с клавишами Vim | `useVimFormKeys · <VimFormLabels> · <VimFormHintBar> · <VimFormKeysHelp> · <VimSelect> · data-vim-item` | `#VimForm.settings` |
+| Окно настроек: список разделов и раздел | `useVimSettingsKeys · <VimSectionLetter> · <VimSettingsHintBar> · <VimSettingsKeysHelp> · <VimFormLabels>` | `#VimForm.settings-sections` |
 
 ### Служебное без вида — `#helpers`
 
-- @bedware/ui/vim-form: DEFAULT_VIM_FORM_BINDINGS, DEFAULT_VIM_FORM_KEYMAP, KeySequencer, LEAVE_INSERT_CAP, MAX_COUNT, SEQUENCE_JOIN, VIM_FORM_COMMAND_LABELS, VIM_FORM_COUNTABLE, VIM_FORM_REPEATABLE, VIM_FORM_SCROLL_COMMANDS, VIM_FORM_TEXTS, VimFormContext, VimFormController, bindKeys, createVimKeymap, displayKeySequence, formatKeySequence, hintAlphabet, hintIndex, hintLabels, inferItemKind, isCopyKey, isCtrlToken, isEscapeKey, isLeaveInsertKey, isTypingElement, keyTokenFromEvent, keysFor, matchKeys, nearestCell, parseKeySequence, runTimes, setItemStepper, stepIndex, stepRangeValue, timesFor, useKeySequence, usePopupHints, usePopupVimMode, useVimForm, useVimFormHints, useVimFormKeys, useVimFormLabelCount, useVimFormMode, useVimFormSnapshot, vimFormCommandsInOrder, vimFormKeymap, vimKeyCaps, vimKeyCapsAll, withHints
+- @bedware/ui/vim-form: DEFAULT_VIM_FORM_BINDINGS, DEFAULT_VIM_FORM_KEYMAP, DEFAULT_VIM_SETTINGS_LIST_KEYMAP, DEFAULT_VIM_SETTINGS_SECTION_KEYMAP, KeySequencer, LEAVE_INSERT_CAP, MAX_COUNT, SEQUENCE_JOIN, VIM_FORM_COMMAND_LABELS, VIM_FORM_COUNTABLE, VIM_FORM_REPEATABLE, VIM_FORM_SCROLL_COMMANDS, VIM_FORM_TEXTS, VIM_SETTINGS_LIST_BINDINGS, VIM_SETTINGS_LIST_COMMAND_LABELS, VIM_SETTINGS_SCROLL_BINDINGS, VimFormContext, VimFormController, bindKeys, createVimKeymap, displayKeySequence, formatKeySequence, hintAlphabet, hintIndex, hintLabels, inferItemKind, isCopyKey, isCtrlToken, isEscapeKey, isLeaveInsertKey, isTypingElement, keyTokenFromEvent, keysFor, matchKeys, nearestCell, parseKeySequence, runTimes, setItemStepper, stepIndex, stepRangeValue, stepVimSettingsSection, timesFor, useKeySequence, usePopupHints, usePopupVimMode, useVimForm, useVimFormHints, useVimFormKeys, useVimFormLabelCount, useVimFormMode, useVimFormSnapshot, useVimSettingsKeys, vimFormCommandsInOrder, vimFormKeymap, vimKeyCaps, vimKeyCapsAll, vimSettingsListKeymap, vimSettingsSectionKeymap, vimSettingsSectionLabels, withHints
 
 ## Иконки — `#icons`
 
