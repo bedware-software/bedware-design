@@ -56,6 +56,16 @@
   .alt-chip[aria-checked="true"]::before { background: var(--bw-plate-outline); }
   .alt-chip[aria-checked="true"]::after { background: var(--bw-plate); box-shadow: inset 0 -2px 0 var(--bw-plate-edge); }
   .alt-chip[aria-disabled="true"] { cursor: not-allowed; }
+  /* подложка группы: отступ 4px, срезы как у пластины */
+  .alt-chips { --g: 7px; position: relative; isolation: isolate; width: fit-content; padding: var(--bw-space-1); }
+  .alt-chips::before, .alt-chips::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(var(--g) 0, 100% 0, 100% calc(100% - var(--g)), calc(100% - var(--g)) 100%, 0 100%, 0 var(--g)); }
+  .alt-chips::before { inset: 0; }
+  .alt-chips::after { inset: 1px; background: var(--bw-surface-2); }
+  .alt-chips.g-a::before { background: var(--bw-surface-2); }
+  .alt-chips:is(.g-b, .g-c)::before { background: var(--bw-border-strong); }
+  .alt-chips.g-c .alt-chip:not([aria-checked="true"])::before { background: none; }
+  .alt-chips.g-c .alt-chip:not([aria-checked="true"])::after { inset: 0; background: none; }
+  .alt-chips.g-c .alt-chip:not([aria-checked="true"]):hover::after { background: var(--bw-surface-3); }
 
   /* ── 2. пометка в тоне success ── */
   .bw-override.alt-ok-a { background: color-mix(in srgb, var(--bw-success) 12%, transparent); }
@@ -137,17 +147,18 @@
 
   <h2><i>1</i>Сегменты с выбором нескольких</h2>
   <p>Settings → Search → «Search goes by»: у каждого вида — несколько способов искать, включить можно любые, последний включённый выключить нельзя. Сейчас — самодельные круглые кнопки. Все образцы кликаются.</p>
-  <section class="opt" data-q="q1" data-v="A">
-    <header><b>A</b><span>Дорожка <code>Segmented</code>, каждый включённый — пластина, как выбранный вариант. Просто, но с виду не отличить от «одного из нескольких».</span></header>
-    <div class="duo" data-multi="seg" data-alt="alt-segm v-a"></div>
+  <p><b>Раунд 2.</b> Выбрано C — отдельные фишки, без галочки (ширина фишки не меняется при включении). Теперь — чем объединить группу: подложка с одинаковым отступом 4px вокруг фишек.</p>
+  <section class="opt" data-q="q1" data-v="C1">
+    <header><b>C1</b><span>Подложка — тёмная плашка со срезами, без рамки; у фишек свои рамки.</span></header>
+    <div class="duo" data-multi="chips" data-grp="g-a"></div>
   </section>
-  <section class="opt" data-q="q1" data-v="B">
-    <header><b>B</b><span>То же, но у включённого перед словом галочка — видно, что можно включить несколько.</span></header>
-    <div class="duo" data-multi="seg" data-alt="alt-segm v-b"></div>
+  <section class="opt" data-q="q1" data-v="C2">
+    <header><b>C2</b><span>Подложка с рамкой и срезами (как дорожка Segmented); у фишек свои рамки внутри.</span></header>
+    <div class="duo" data-multi="chips" data-grp="g-b"></div>
   </section>
-  <section class="opt" data-q="q1" data-v="C">
-    <header><b>C</b><span>Отдельные фишки с промежутком, у каждой своя рамка и срезы; включённая — пластина с галочкой.</span></header>
-    <div class="duo" data-multi="chips"></div>
+  <section class="opt" data-q="q1" data-v="C3">
+    <header><b>C3</b><span>Подложка с рамкой и срезами; выключенные фишки без рамок — плоские, под курсором подсвечиваются. Рамка одна — у группы.</span></header>
+    <div class="duo" data-multi="chips" data-grp="g-c"></div>
   </section>
 
   <h2><i>2</i>OverrideNote в тоне success</h2>
@@ -232,9 +243,9 @@
     const chips = el.dataset.multi === 'chips';
     both(el, () => KINDS.map(([kind, opts, on]) => {
       const btns = opts.map((o, i) => chips
-        ? `<button class="alt-chip" role="checkbox" aria-checked="${!!on[i]}">${ico('ck', 'i ck')}${o}</button>`
+        ? `<button class="alt-chip" role="checkbox" aria-checked="${!!on[i]}">${o}</button>`
         : `<button class="bw-seg__opt" role="checkbox" aria-checked="${!!on[i]}">${ico('ck', 'i ck')}${o}</button>`).join('');
-      return `<div class="row"><span class="lbl">${kind}</span>${chips ? `<div class="alt-chips" role="group">${btns}</div>` : `<div class="bw-seg bw-seg--sm ${el.dataset.alt}" role="group">${btns}</div>`}</div>`;
+      return `<div class="row"><span class="lbl">${kind}</span>${chips ? `<div class="alt-chips ${el.dataset.grp}" role="group">${btns}</div>` : `<div class="bw-seg bw-seg--sm ${el.dataset.alt}" role="group">${btns}</div>`}</div>`;
     }).join(''));
   }
   function lastStays(group) {
@@ -306,6 +317,10 @@
     if (note.value.trim()) parts.push('замечания: ' + note.value.trim().replace(/\s+/g, ' '));
     out.value = 'Недостающее в ДС: ' + parts.join('; ');
     document.getElementById('left').textContent = missing ? `осталось выбрать: ${missing}` : 'всё выбрано';
+  }
+  // уже решено князем в раунде 1
+  for (const [q, v] of [['q2', 'B'], ['q3', 'B'], ['q4', 'C'], ['q5', 'перенести'], ['q6', 'перенести'], ['q7', 'метку в ДС, обводку оставить']]) {
+    const i = document.querySelector(`input[name=${q}][value="${v}"]`); if (i) i.checked = true;
   }
   document.addEventListener('change', refresh); note.addEventListener('input', refresh); refresh();
   document.getElementById('copy').onclick = (e) => {
