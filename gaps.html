@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чего нет в дизайн-системе: варианты для Vimperium</title>
+<link rel="stylesheet" href="node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/jetbrains-mono/700.css">
+<link rel="stylesheet" href="tokens/tokens.css">
+<link rel="stylesheet" href="components/components.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bw-bg); color: var(--bw-text); font: 14px/1.5 var(--bw-font-sans); }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 150px; }
+  h1 { font: 700 24px/1.2 var(--bw-font-mono); color: var(--bw-text-strong); margin: 0 0 6px; }
+  h2 { font: 700 18px/1.2 var(--bw-font-mono); color: var(--bw-text-strong); margin: 44px 0 6px; }
+  h2 i { font-style: normal; color: var(--bw-link); margin-right: 8px; }
+  p { margin: 0 0 10px; color: var(--bw-text-muted); max-width: 820px; }
+  .opt { border: 1px solid var(--bw-border); border-radius: 8px; margin: 14px 0; }
+  .opt > header { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; padding: 10px 14px; background: var(--bw-surface-1); border-bottom: 1px solid var(--bw-border); border-radius: 8px 8px 0 0; }
+  .opt > header b { font: 700 14px var(--bw-font-mono); color: var(--bw-text-strong); }
+  .opt > header span { font-size: 13px; color: var(--bw-text-muted); }
+  .cap { font: 500 11px var(--bw-font-mono); color: var(--bw-text-muted); text-transform: uppercase; letter-spacing: .06em; }
+  svg.i { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* каждый образец — в обеих темах рядом */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; }
+  .duo > [data-theme] { background: var(--bw-bg); color: var(--bw-text); padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .duo > [data-theme]:last-child { border-radius: 0 0 8px 0; }
+  .duo > [data-theme]:first-child { border-radius: 0 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .row > .lbl { width: 76px; font-size: 12px; color: var(--bw-text-muted); }
+  .panel { background: var(--bw-surface-1); border: 1px solid var(--bw-border); }
+  .panel .bw-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+
+  /* ── 1. сегменты с выбором нескольких ── */
+  /* A: дорожка Segmented, каждый включённый — пластина со срезами, как выбранный */
+  /* B: то же, у включённого перед словом галочка — видно, что выбрать можно несколько */
+  .alt-segm .bw-seg__opt .ck { display: none; }
+  .alt-segm.v-b .bw-seg__opt[aria-checked="true"] .ck { display: inline; width: 12px; height: 12px; stroke-width: 2.5; }
+  .alt-segm .bw-seg__opt[aria-disabled="true"] { cursor: not-allowed; }
+  /* C: отдельные фишки с промежутком, каждая со своей рамкой и срезами; включённая — пластина с галочкой */
+  .alt-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .alt-chip { --c: 5px; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; background: none; cursor: pointer;
+    font: 500 12px/16px var(--bw-font-sans); color: var(--bw-text-muted); }
+  .alt-chip::before, .alt-chip::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
+  .alt-chip::before { inset: 0; background: var(--bw-border-strong); }
+  .alt-chip::after { inset: 1px; background: var(--bw-field-bg); }
+  .alt-chip:hover { color: var(--bw-text); } .alt-chip:hover::after { background: var(--bw-surface-3); }
+  .alt-chip .ck { width: 12px; height: 12px; stroke-width: 2.5; display: none; }
+  .alt-chip[aria-checked="true"] { color: var(--bw-on-plate); }
+  .alt-chip[aria-checked="true"] .ck { display: inline; }
+  .alt-chip[aria-checked="true"]::before { background: var(--bw-plate-outline); }
+  .alt-chip[aria-checked="true"]::after { background: var(--bw-plate); box-shadow: inset 0 -2px 0 var(--bw-plate-edge); }
+  .alt-chip[aria-disabled="true"] { cursor: not-allowed; }
+
+  /* ── 2. пометка в тоне success ── */
+  .bw-override.alt-ok-a { background: color-mix(in srgb, var(--bw-success) 12%, transparent); }
+  .bw-override.alt-ok-a::before { background: var(--bw-success); }
+  .bw-override.alt-ok-a .bw-override__icon { display: none; }
+  .bw-override.alt-ok-a > .emo { font-size: 14px; line-height: 1; }
+  .bw-override.alt-ok-b { background: color-mix(in srgb, var(--bw-success) 9%, transparent); }
+  .bw-override.alt-ok-b::before { background: var(--bw-success); }
+  .bw-override.alt-ok-b .bw-override__icon { color: var(--bw-success); }
+  .bw-override.alt-ok-c { background: var(--bw-surface-2); }
+  .bw-override.alt-ok-c::before { background: var(--bw-success); }
+  .bw-override.alt-ok-c .bw-override__icon { color: var(--bw-success); }
+
+  /* ── 3. выключенный Select ── */
+  .alt-sel { width: 200px; }
+  /* A — как сейчас в ДС: ровная серая заливка, тусклый текст */
+  /* B: вся кнопка в штриховку, как выключенные переключатель и кнопка */
+  .v-b .bw-select:disabled { background: repeating-linear-gradient(135deg, var(--bw-hatch-a) 0 4px, var(--bw-hatch-b) 4px 8px); }
+  /* C: поле ровное, штриховка только под стрелкой — «замок» справа */
+  .v-c .bw-select:disabled { padding-right: 0; }
+  .v-c .bw-select:disabled .bw-select__chevron { box-sizing: content-box; padding: 0 9px; height: 100%; align-self: stretch; border-left: 1px solid var(--bw-border);
+    background: repeating-linear-gradient(135deg, var(--bw-hatch-a) 0 4px, var(--bw-hatch-b) 4px 8px); }
+
+  /* ── 4. голая кнопка-значок на жёлтой пластине (светлая тема, адресная строка в режиме INSERT) ── */
+  .ubar { display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 4px; background: var(--bw-plate); box-shadow: inset 0 -3px 0 var(--bw-plate-edge); color: var(--bw-on-plate);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+  .ubar .url { flex: 1; min-width: 0; font: 500 13px var(--bw-font-sans); white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 1px; }
+  .ubar .caret { width: 1.5px; height: 16px; background: var(--bw-on-plate); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .ubar .mode { font: 700 10px var(--bw-font-mono); letter-spacing: .06em; padding: 3px 6px; background: var(--bw-on-plate); color: var(--bw-plate); flex: none; }
+  .ubar .bw-iconbtn--bare { color: var(--bw-on-plate); }
+  /* A — как сейчас в Vimperium: под курсором только чёрный контур со срезами, заливка — сама строка */
+  .ub-a .bw-iconbtn--bare:is(:hover, .hov)::before { background: var(--bw-on-plate); }
+  .ub-a .bw-iconbtn--bare:is(:hover, .hov)::after { background: var(--bw-plate); box-shadow: none; }
+  /* B: под курсором — пластина темнее (кромочный жёлтый), без контура */
+  .ub-b .bw-iconbtn--bare:is(:hover, .hov) { color: var(--bw-on-plate); }
+  .ub-b .bw-iconbtn--bare:is(:hover, .hov)::before { background: none; }
+  .ub-b .bw-iconbtn--bare:is(:hover, .hov)::after { inset: 0; background: var(--bw-plate-edge); box-shadow: none; clip-path: var(--bw-ib-clip); }
+  /* C: под курсором — чёрная пластина с жёлтым значком (как метка INSERT) */
+  .ub-c .bw-iconbtn--bare:is(:hover, .hov) { color: var(--bw-plate); }
+  .ub-c .bw-iconbtn--bare:is(:hover, .hov)::before { background: none; }
+  .ub-c .bw-iconbtn--bare:is(:hover, .hov)::after { inset: 0; background: var(--bw-on-plate); box-shadow: none; clip-path: var(--bw-ib-clip); }
+  .ub-pane { padding: 14px; display: grid; gap: 8px; background: var(--bw-bg); border-radius: 0 0 8px 8px; }
+
+  /* описанное без вариантов */
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--bw-border); }
+  th { font: 600 12px var(--bw-font-sans); color: var(--bw-text-muted); }
+  td code { font: 12px var(--bw-font-mono); color: var(--bw-text); }
+  td .choose { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
+  td .choose label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  /* выбор варианта и итог для копирования */
+  .opt[data-q] > header { cursor: pointer; }
+  .opt[data-q] > header .pick { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--bw-font-sans); color: var(--bw-text); cursor: pointer; }
+  .opt[data-q]:has(input:checked) { border-color: var(--bw-plate); box-shadow: 0 0 0 1px var(--bw-plate); }
+  .opt[data-q]:has(input:checked) > header b { background: var(--bw-plate); color: var(--bw-on-plate); padding: 0 6px; }
+  .note { width: 100%; max-width: 820px; margin-top: 6px; }
+  .answer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bw-surface-2); border-top: 1px solid var(--bw-border-strong); }
+  .answer > div { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+  .answer .bw-field { flex: 1; min-width: 0; }
+  .answer span { font: 500 11px var(--bw-font-mono); color: var(--bw-text-muted); flex: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="tri" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></symbol>
+  <symbol id="reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="puzzle" viewBox="0 0 24 24"><path d="M15 4h-3a2 2 0 1 0-4 0H5v5a2 2 0 1 1 0 4v6h5a2 2 0 1 1 4 0h5v-6a2 2 0 1 0 0-4V4z"/></symbol>
+</svg>
+<main>
+  <h1>Чего нет в дизайн-системе: варианты для Vimperium</h1>
+  <p>По ревизии Vimperium, раздел C. Четыре вопроса с вариантами — выберите по одному; ещё три пункта ниже только описаны, по ним — «переносить в ДС или оставить в приложении». Готовый ответ — в строке внизу, кнопка «Скопировать».</p>
+  <p>Заодно в <b>@bedware/ui 0.8.1</b> уже починен угол <code>Segmented</code>: подсветка под курсором у крайних вариантов повторяет срез — проверьте наведением на «Inherit» здесь: <span class="bw-seg bw-seg--sm" role="radiogroup" style="vertical-align:middle"><button class="bw-seg__opt" role="radio" aria-checked="false">Inherit</button><button class="bw-seg__opt" role="radio" aria-checked="true">On</button><button class="bw-seg__opt" role="radio" aria-checked="false">Off</button></span></p>
+
+  <h2><i>1</i>Сегменты с выбором нескольких</h2>
+  <p>Settings → Search → «Search goes by»: у каждого вида — несколько способов искать, включить можно любые, последний включённый выключить нельзя. Сейчас — самодельные круглые кнопки. Все образцы кликаются.</p>
+  <section class="opt" data-q="q1" data-v="A">
+    <header><b>A</b><span>Дорожка <code>Segmented</code>, каждый включённый — пластина, как выбранный вариант. Просто, но с виду не отличить от «одного из нескольких».</span></header>
+    <div class="duo" data-multi="seg" data-alt="alt-segm v-a"></div>
+  </section>
+  <section class="opt" data-q="q1" data-v="B">
+    <header><b>B</b><span>То же, но у включённого перед словом галочка — видно, что можно включить несколько.</span></header>
+    <div class="duo" data-multi="seg" data-alt="alt-segm v-b"></div>
+  </section>
+  <section class="opt" data-q="q1" data-v="C">
+    <header><b>C</b><span>Отдельные фишки с промежутком, у каждой своя рамка и срезы; включённая — пластина с галочкой.</span></header>
+    <div class="duo" data-multi="chips"></div>
+  </section>
+
+  <h2><i>2</i>OverrideNote в тоне success</h2>
+  <p>«💪 Vimperium superpowers &lt;расширение&gt;» — пометка под строкой настройки, что Vimperium усиливает расширение. Обычная пометка «перекрыто» (жёлтая, warning) для сравнения стоит первой строкой в каждом варианте.</p>
+  <section class="opt" data-q="q2" data-v="A">
+    <header><b>A</b><span>Как сейчас в Vimperium: зелёная кромка, заливка 12%, эмодзи вместо значка.</span></header>
+    <div class="duo" data-note="alt-ok-a"></div>
+  </section>
+  <section class="opt" data-q="q2" data-v="B">
+    <header><b>B</b><span>По рецепту warning: зелёная кромка, заливка 9%, зелёный значок-щит вместо треугольника, без эмодзи.</span></header>
+    <div class="duo" data-note="alt-ok-b"></div>
+  </section>
+  <section class="opt" data-q="q2" data-v="C">
+    <header><b>C</b><span>Без цветной заливки: серая полоса, зелёные только кромка и значок — тише warning, не спорит с ним.</span></header>
+    <div class="duo" data-note="alt-ok-c"></div>
+  </section>
+
+  <h2><i>3</i>Выключенный Select</h2>
+  <p>Рядом — выключенные переключатель и кнопка из ДС: они в штриховке. Слева — включённый Select для сравнения.</p>
+  <section class="opt" data-q="q3" data-v="A">
+    <header><b>A</b><span>Как сейчас в ДС: ровная серая заливка, тусклый текст — как выключенное поле ввода.</span></header>
+    <div class="duo" data-sel="v-a"></div>
+  </section>
+  <section class="opt" data-q="q3" data-v="B">
+    <header><b>B</b><span>Вся кнопка в штриховку — как выключенные переключатель и кнопка (так сейчас в Vimperium).</span></header>
+    <div class="duo" data-sel="v-b"></div>
+  </section>
+  <section class="opt" data-q="q3" data-v="C">
+    <header><b>C</b><span>Поле ровное, штриховка только под стрелкой — текст читается, а что не открыть, видно справа.</span></header>
+    <div class="duo" data-sel="v-c"></div>
+  </section>
+
+  <h2><i>4</i>Голая IconButton на жёлтой пластине</h2>
+  <p>Светлая тема, адресная строка в режиме INSERT — вся строка жёлтая, обычная подсветка кнопки (жёлтая пластина) на ней не видна. В каждом варианте звезда — под курсором (показано), остальные можно навести.</p>
+  <section class="opt" data-q="q4" data-v="A">
+    <header><b>A</b><span>Как сейчас в Vimperium: под курсором — только чёрный контур со срезами.</span></header>
+    <div class="ub-pane ub-a" data-theme="light" data-ubar></div>
+  </section>
+  <section class="opt" data-q="q4" data-v="B">
+    <header><b>B</b><span>Под курсором — пластина темнее, кромочный жёлтый, без контура.</span></header>
+    <div class="ub-pane ub-b" data-theme="light" data-ubar></div>
+  </section>
+  <section class="opt" data-q="q4" data-v="C">
+    <header><b>C</b><span>Под курсором — чёрная пластина с жёлтым значком, как метка INSERT рядом.</span></header>
+    <div class="ub-pane ub-c" data-theme="light" data-ubar></div>
+  </section>
+
+  <h2><i>5</i>Остальное из раздела C — только описание</h2>
+  <p>Тут без образцов: сначала решить, нужно ли это в ДС вообще. Моё мнение — в колонке «Советую».</p>
+  <table>
+    <tr><th>Что</th><th>Что это в Vimperium</th><th>Советую</th><th>Ваше решение</th></tr>
+    <tr><td><code>.field</code></td><td>Вид поля для того, что не <code>InputField</code>: адресная строка (не input), переименование на месте, превью кромки в настройках. Рисует то же, что <code>bw-field--box</code>: заливка, рамка 1px, срез справа внизу, полоса фокуса.</td>
+      <td>Перенести: в ДС уже есть <code>bw-field--box</code>, научить его держать любое содержимое (не только input) и описать как отдельный образец. Тогда <code>.field</code> в приложении уходит.</td>
+      <td class="choose" data-q="q5"><label><input type="radio" name="q5" value="перенести">перенести</label><label><input type="radio" name="q5" value="оставить в приложении">оставить</label></td></tr>
+    <tr><td>Адресная строка линией с пластиной INSERT</td><td><code>.url-line</code>, <code>.mode-line</code>: строка — линия, в INSERT светлой темы вся становится жёлтой пластиной; замок, выделение текста, метка режима на ней.</td>
+      <td>Оставить в приложении: это одна строка одного приложения. Но собрать её только из токенов и того, что выберете в вопросе 4.</td>
+      <td class="choose" data-q="q6"><label><input type="radio" name="q6" value="перенести">перенести</label><label><input type="radio" name="q6" value="оставить в приложении">оставить</label></td></tr>
+    <tr><td>Метка режима Vim и обводка режима</td><td><code>.vim-mode</code> — плашка COMMAND / INSERT; <code>.mode-edge</code> — светящаяся кромка вокруг поля в режиме (Glint).</td>
+      <td>Метку — перенести в <code>vim-form</code> (режимы COMMAND и INSERT там уже есть, Runwa тоже покажет её). Обводку Glint — оставить в Vimperium: это его эффект.</td>
+      <td class="choose" data-q="q7"><label><input type="radio" name="q7" value="метку в ДС, обводку оставить">метку в ДС, обводку оставить</label><label><input type="radio" name="q7" value="обе в ДС">обе в ДС</label><label><input type="radio" name="q7" value="обе оставить в приложении">обе оставить</label></td></tr>
+  </table>
+
+  <h2><i>6</i>Замечания</h2>
+  <p>Если что-то хочется поправить в выбранном — напишите здесь, это попадёт в ответ.</p>
+  <textarea class="bw-field note" id="note" rows="3" style="height:auto;padding:8px 10px" placeholder="Необязательно"></textarea>
+</main>
+
+<div class="answer"><div>
+  <span id="left"></span>
+  <input class="bw-field bw-field--sm bw-field--mono" id="out" readonly>
+  <button class="bw-btn bw-btn--primary" id="copy">Скопировать</button>
+</div></div>
+
+<script>
+  const ico = (id, cls = 'i') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+  const pane = (theme, html) => `<div data-theme="${theme}">${html}</div>`;
+  const both = (el, make) => { el.innerHTML = pane('dark', make('dark')) + pane('light', make('light')); };
+
+  // 1 — сегменты с выбором нескольких
+  const KINDS = [['Tabs', ['Title', 'Address', 'Text'], [1, 1, 0]], ['Bookmarks', ['Title', 'Address', 'Folder'], [1, 0, 0]], ['Downloads', ['Name', 'Address'], [0, 1]]];
+  for (const el of document.querySelectorAll('[data-multi]')) {
+    const chips = el.dataset.multi === 'chips';
+    both(el, () => KINDS.map(([kind, opts, on]) => {
+      const btns = opts.map((o, i) => chips
+        ? `<button class="alt-chip" role="checkbox" aria-checked="${!!on[i]}">${ico('ck', 'i ck')}${o}</button>`
+        : `<button class="bw-seg__opt" role="checkbox" aria-checked="${!!on[i]}">${ico('ck', 'i ck')}${o}</button>`).join('');
+      return `<div class="row"><span class="lbl">${kind}</span>${chips ? `<div class="alt-chips" role="group">${btns}</div>` : `<div class="bw-seg bw-seg--sm ${el.dataset.alt}" role="group">${btns}</div>`}</div>`;
+    }).join(''));
+  }
+  function lastStays(group) {
+    const on = [...group.querySelectorAll('[role=checkbox][aria-checked=true]')];
+    for (const b of group.querySelectorAll('[role=checkbox]')) b.setAttribute('aria-disabled', String(on.length === 1 && on[0] === b));
+  }
+  document.querySelectorAll('[data-multi] [role=group]').forEach(lastStays);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-multi] [role=checkbox]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); lastStays(b.parentNode);
+  });
+
+  // 2 — пометка success
+  for (const el of document.querySelectorAll('[data-note]')) {
+    const alt = el.dataset.note, emoji = alt === 'alt-ok-a';
+    const icon = alt === 'alt-ok-a' ? ico('tri') : ico('shield');
+    both(el, () => `<div class="panel">
+      <div class="bw-row"><span style="flex:1">Open link hints</span><kbd class="bw-kbd">f</kbd></div>
+      <div role="note" class="bw-override"><span class="bw-override__icon">${ico('tri')}</span>Overridden by <span class="bw-override__who">${ico('puzzle')}Vimium</span></div>
+    </div>
+    <div class="panel">
+      <div class="bw-row"><span style="flex:1">Password manager</span><kbd class="bw-kbd">Ctrl P</kbd></div>
+      <div role="note" class="bw-override ${alt}">${emoji ? '<span class="emo" aria-hidden="true">💪</span>' : ''}<span class="bw-override__icon">${icon}</span>Vimperium superpowers <span class="bw-override__who">${ico('puzzle')}Bitwarden</span></div>
+    </div>`);
+  }
+
+  // 3 — выключенный Select
+  const chev = '<svg class="bw-select__chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const sel = (dis, text) => `<button class="bw-select alt-sel"${dis ? ' disabled' : ''}><span class="bw-select__value">${text}</span>${chev}</button>`;
+  for (const el of document.querySelectorAll('[data-sel]')) {
+    both(el, () => `<div class="${el.dataset.sel}" style="display:grid;gap:10px">
+      <div class="row"><span class="lbl">включён</span>${sel(false, 'DuckDuckGo')}</div>
+      <div class="row"><span class="lbl">выключен</span>${sel(true, 'DuckDuckGo')}</div>
+      <div class="row"><span class="lbl">рядом</span><button class="bw-switch" role="switch" aria-checked="true" disabled></button><button class="bw-btn bw-btn--sm" disabled>Reset</button></div>
+    </div>`);
+  }
+
+  // 4 — адресная строка в INSERT, светлая тема
+  for (const el of document.querySelectorAll('[data-ubar]')) {
+    el.innerHTML = `<div class="cap">Светлая тема · INSERT</div>
+      <div class="ubar">
+        <button class="bw-iconbtn bw-iconbtn--bare">${ico('lock')}</button>
+        <div class="url">bedware.software/runwa<span class="caret"></span></div>
+        <span class="mode">INSERT</span>
+        <button class="bw-iconbtn bw-iconbtn--bare hov" title="под курсором">${ico('star')}</button>
+        <button class="bw-iconbtn bw-iconbtn--bare">${ico('reload')}</button>
+      </div>`;
+  }
+
+  // выбор: у каждого варианта переключатель, итог — строка внизу и кнопка «Скопировать»
+  const Q = { q1: 'сегменты с выбором нескольких', q2: 'OverrideNote success', q3: 'выключенный Select', q4: 'IconButton на жёлтой пластине',
+              q5: '.field', q6: 'адресная строка линией', q7: 'метка режима и обводка' };
+  for (const s of document.querySelectorAll('.opt[data-q]')) {
+    const l = document.createElement('label');
+    l.className = 'pick';
+    l.innerHTML = `<input type="radio" name="${s.dataset.q}" value="${s.dataset.v}">Выбрать`;
+    const head = s.querySelector('header');
+    head.append(l);
+    head.addEventListener('click', (e) => { if (!e.target.closest('label')) { l.firstChild.checked = true; refresh(); } });
+  }
+  const out = document.getElementById('out'), note = document.getElementById('note');
+  function refresh() {
+    let missing = 0;
+    const parts = Object.entries(Q).map(([q, name]) => {
+      const c = document.querySelector(`input[name=${q}]:checked`);
+      if (!c) missing++;
+      return `${name} — ${c ? c.value : 'не выбрано'}`;
+    });
+    if (note.value.trim()) parts.push('замечания: ' + note.value.trim().replace(/\s+/g, ' '));
+    out.value = 'Недостающее в ДС: ' + parts.join('; ');
+    document.getElementById('left').textContent = missing ? `осталось выбрать: ${missing}` : 'всё выбрано';
+  }
+  document.addEventListener('change', refresh); note.addEventListener('input', refresh); refresh();
+  document.getElementById('copy').onclick = (e) => {
+    out.select(); navigator.clipboard?.writeText(out.value);
+    e.currentTarget.textContent = 'Скопировано'; setTimeout(() => { e.target.textContent = 'Скопировать'; }, 1500);
+  };
+</script>
+</body>
+</html>
