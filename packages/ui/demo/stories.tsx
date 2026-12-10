@@ -7,7 +7,7 @@ import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
-  ListRow, Menu, MenuHeader, UrlLine, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
+  ListRow, Menu, MenuHeader, UrlLine, Chips, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
   Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip,
 } from '../src'
 import { VimFormContext, VimFormHintBar, VimModeLabel, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
@@ -221,6 +221,19 @@ const urlLineSamples: Sample[] = [
       <IconButton bare label="Обновить">{icons.reload(14)}</IconButton>
     </UrlLine>
   )),
+]
+
+const chipsSamples: Sample[] = [
+  s('text', 'Фишки', 'несколько', '<Chips value={[…]} options={[{ value, label }]} onChange={…}>', () => {
+    const [by, setBy] = useState<string[]>(['title', 'address'])
+    return <Chips label="Искать вкладки по" value={by} onChange={setBy} keepTitle="Хотя бы один остаётся" options={[{ value: 'title', label: 'Title' }, { value: 'address', label: 'Address' }, { value: 'text', label: 'Text' }]} />
+  }),
+  s('last', 'Фишки: последняя не выключается', 'последняя', '<Chips min={1}>', () => {
+    const [by, setBy] = useState<string[]>(['folder'])
+    return <Chips label="Искать закладки по" value={by} onChange={setBy} options={[{ value: 'title', label: 'Title' }, { value: 'address', label: 'Address' }, { value: 'folder', label: 'Folder' }]} />
+  }),
+  s('disabled', 'Фишки выключенные', 'выключены', '<Chips disabled>',
+    () => <Chips label="Недоступно" disabled value={['title']} onChange={() => {}} options={[{ value: 'title', label: 'Title' }, { value: 'address', label: 'Address' }]} />),
 ]
 
 const segmentedSamples: Sample[] = [
@@ -771,6 +784,7 @@ export const stories: Story[] = [
   { name: 'Select', title: 'Выпадающий список', group: 'Формы', tab: 'inputs', height: 260, subtitle: 'Кнопка-поле и список с клавиатурой', covers: ['Select', 'SelectList'], samples: selectSamples },
   { name: 'UrlLine', title: 'Адресная строка линией', group: 'Формы', tab: 'inputs', height: 150, subtitle: 'Без рамки, линия под строкой; INSERT: в тёмной — жёлтая линия, в светлой — вся строка пластиной', covers: ['UrlLine'], wrap: (c) => <div style={{ display: 'grid', gap: 18 }}>{c}</div>, samples: urlLineSamples },
   { name: 'Segmented', title: 'Сегменты', group: 'Формы', tab: 'inputs', height: 235, subtitle: 'Один выбор из нескольких кнопок', covers: ['Segmented'], samples: segmentedSamples },
+  { name: 'Chips', title: 'Фишки', group: 'Формы', tab: 'inputs', height: 190, subtitle: 'Несколько выборов из нескольких: подложка с рамкой, включённая — пластина, последняя не выключается', covers: ['Chips'], samples: chipsSamples },
   { name: 'Switch', title: 'Переключатель', group: 'Формы', tab: 'inputs', height: 180, subtitle: 'Три размера, включён, выключен, недоступен', covers: ['Switch'], samples: switchSamples },
   { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', tab: 'keyboard', height: 860, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш; окно настроек в два места — список разделов и раздел', covers: ['VimFormLabels', 'VimFormHintBar', 'VimFormCursorHints', 'VimFormKeysHelp', 'KeysHelp', 'VimSelect', 'VimSectionLetter', 'VimSettingsHintBar', 'VimSettingsKeysHelp', 'VimModeLabel'], samples: vimFormSamples },
   { name: 'Panel', title: 'Панель', group: 'Контейнеры', tab: 'panels', height: 350, subtitle: 'Шапка с плашкой, строки, выбранная строка, подвал', covers: ['Panel', 'PanelHeader', 'PanelRow', 'PanelFooter'], samples: panelSamples },

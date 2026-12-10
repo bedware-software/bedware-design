@@ -243,6 +243,14 @@
 | Сегменты малые | `<Segmented size="sm">` | `#Segmented.sm` |
 | Сегменты с переносом | `<Segmented wrap>` | `#Segmented.wrap` |
 
+### Фишки — `#Chips`
+
+| Имя | Код | Якорь |
+| --- | --- | --- |
+| Фишки | `<Chips value={[…]} options={[{ value, label }]} onChange={…}>` | `#Chips.text` |
+| Фишки: последняя не выключается | `<Chips min={1}>` | `#Chips.last` |
+| Фишки выключенные | `<Chips disabled>` | `#Chips.disabled` |
+
 ### Переключатель — `#Switch`
 
 | Имя | Код | Якорь |

@@ -481,6 +481,30 @@
 .bw-seg__opt:disabled[aria-checked="true"] { color: var(--bw-text-dim); }
 .bw-seg__opt:disabled[aria-checked="true"]::before { background: repeating-linear-gradient(135deg, var(--bw-hatch-a) 0 4px, var(--bw-hatch-b) 4px 8px); box-shadow: none; }
 
+/* ── фишки ── выбор нескольких из нескольких (решение 2026-12-10, C3): подложка с рамкой и срезами, отступ 4px; рамка одна — у группы.
+   Выключенная фишка плоская, под курсором подсвечивается; включённая — пластина со срезами и кромкой. Галочки нет: ширина не меняется */
+.bw-chips { --bw-chips-cut: 7px; position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: var(--bw-space-1); width: fit-content; padding: var(--bw-space-1); }
+.bw-chips::before, .bw-chips::after { content: ''; position: absolute; z-index: -1;
+  clip-path: polygon(var(--bw-chips-cut) 0, 100% 0, 100% calc(100% - var(--bw-chips-cut)), calc(100% - var(--bw-chips-cut)) 100%, 0 100%, 0 var(--bw-chips-cut)); }
+.bw-chips::before { inset: 0; background: var(--bw-border-strong); }
+.bw-chips::after { inset: 1px; background: var(--bw-surface-2); --bw-chips-cut: 6.41px; }
+.bw-chips__opt { --bw-chip-cut: 5px; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--bw-space-1-5); height: 28px; padding: 0 10px; border: 0; background: none; outline: none; cursor: pointer; white-space: nowrap;
+  font: 500 12px/16px var(--bw-font-sans); color: var(--bw-text-muted); transition: color var(--bw-duration-fast); }
+.bw-chips__opt::before, .bw-chips__opt::after { content: ''; position: absolute; z-index: -1;
+  clip-path: polygon(var(--bw-chip-cut) 0, 100% 0, 100% calc(100% - var(--bw-chip-cut)), calc(100% - var(--bw-chip-cut)) 100%, 0 100%, 0 var(--bw-chip-cut)); }
+.bw-chips__opt::before { inset: 0; }
+.bw-chips__opt::after { inset: 1px; --bw-chip-cut: 4.41px; }
+.bw-chips__opt:hover:not(:disabled):not([aria-checked="true"]) { color: var(--bw-text); }
+.bw-chips__opt:hover:not(:disabled):not([aria-checked="true"])::before { background: var(--bw-surface-3); }
+.bw-chips__opt:focus-visible { outline: 2px solid var(--bw-focus); outline-offset: -2px; }
+.bw-chips__opt[aria-checked="true"] { color: var(--bw-on-plate); }
+.bw-chips__opt[aria-checked="true"]::before { background: var(--bw-plate-outline); }
+.bw-chips__opt[aria-checked="true"]::after { background: var(--bw-plate); box-shadow: inset 0 -2px 0 var(--bw-plate-edge); }
+.bw-chips__opt[aria-disabled="true"] { cursor: not-allowed; }
+.bw-chips__opt:disabled { cursor: not-allowed; color: var(--bw-text-dim); }
+.bw-chips__opt:disabled[aria-checked="true"]::before { background: var(--bw-border); }
+.bw-chips__opt:disabled[aria-checked="true"]::after { background: repeating-linear-gradient(135deg, var(--bw-hatch-a) 0 4px, var(--bw-hatch-b) 4px 8px); box-shadow: none; }
+
 /* ── выпадающий список ── кнопка 32px в виде поля; список — как меню, пункты 28px */
 .bw-select { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--bw-space-2); min-width: 0; height: var(--bw-control-sm); padding: 0 10px; text-align: left;
   font: 400 12px/16px var(--bw-font-sans); color: var(--bw-text); background: var(--bw-field-bg); border: 1px solid var(--bw-border-strong); border-radius: var(--bw-radius-plate); outline: none; cursor: pointer;

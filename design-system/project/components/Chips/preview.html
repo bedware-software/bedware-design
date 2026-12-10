@@ -1,0 +1,13 @@
+<!-- @dsCard group="Формы" height=190 subtitle="Несколько выборов из нескольких: подложка с рамкой, включённая — пластина, последняя не выключается" -->
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+  body { padding: 20px; }
+  .line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .line:last-child { margin-bottom: 0; }
+  .cap { font: 11px var(--font-mono); color: var(--text-dim); width: 84px; flex: none; }
+  .grow { flex: 1; min-width: 0; }
+  .frame { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+</style></head><body>
+<div class="line"><span class="cap">несколько</span><div role="group" aria-label="Искать вкладки по" class="bw-chips"><button type="button" role="checkbox" aria-checked="true" class="bw-chips__opt">Title</button><button type="button" role="checkbox" aria-checked="true" class="bw-chips__opt">Address</button><button type="button" role="checkbox" aria-checked="false" class="bw-chips__opt">Text</button></div></div><div class="line"><span class="cap">последняя</span><div role="group" aria-label="Искать закладки по" class="bw-chips"><button type="button" role="checkbox" aria-checked="false" class="bw-chips__opt">Title</button><button type="button" role="checkbox" aria-checked="false" class="bw-chips__opt">Address</button><button type="button" role="checkbox" aria-checked="true" aria-disabled="true" class="bw-chips__opt">Folder</button></div></div><div class="line"><span class="cap">выключены</span><div role="group" aria-label="Недоступно" aria-disabled="true" class="bw-chips"><button type="button" role="checkbox" aria-checked="true" aria-disabled="true" disabled="" class="bw-chips__opt">Title</button><button type="button" role="checkbox" aria-checked="false" disabled="" class="bw-chips__opt">Address</button></div></div>
+</body></html>
