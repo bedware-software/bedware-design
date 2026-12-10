@@ -155,6 +155,7 @@
 | Кнопка-значок обычная | `<IconButton label="…"> · pressed · danger · disabled` | `#IconButton.md` |
 | Кнопка-значок панели | `<IconButton size={32}>` | `#IconButton.panel` |
 | Кнопка шапки без рамки | `<IconButton bare size={32}> · <Button variant="bare">` | `#IconButton.bare` |
+| Кнопка без рамки на жёлтой пластине | `<div className="bw-plate-area"><IconButton bare>` | `#IconButton.on-plate` |
 | Кнопка-значок малая | `<IconButton size={24}> · <IconButton size={20}>` | `#IconButton.sm` |
 | Кнопка-значок в строке | `<IconButton danger label="Убрать из списка">` | `#IconButton.in-row` |
 
@@ -164,6 +165,7 @@
 
 | Имя | Код | Якорь |
 | --- | --- | --- |
+| Поле-коробка без input | `<div className="bw-field bw-field--box bw-field--sm"> · bw-field--auto` | `#Field.box` |
 | Поле пустое | `<InputField placeholder="…">` | `#Field.empty` |
 | Поле моноширинное | `<InputField mono>` | `#Field.mono` |
 | Поле с ошибкой | `<Field label="…" error="…">` | `#Field.error` |
@@ -224,6 +226,13 @@
 | --- | --- | --- |
 | Выпадающий список закрытый | `<Select options={…}> · <Select disabled>` | `#Select.closed` |
 | Выпадающий список открытый | `<SelectList options={…} active={…}>` | `#Select.open` |
+
+### Адресная строка линией — `#UrlLine`
+
+| Имя | Код | Якорь |
+| --- | --- | --- |
+| Адресная строка линией | `<UrlLine> · <input className="bw-urlline__input">` | `#UrlLine.command` |
+| Адресная строка линией в режиме INSERT | `<UrlLine mode="insert">` | `#UrlLine.insert` |
 
 ### Сегменты — `#Segmented`
 
@@ -301,6 +310,7 @@
 
 | Имя | Код | Якорь |
 | --- | --- | --- |
+| Пометка «усилено» | `<OverrideNote tone="success" label="Vimperium superpowers" icon={…}>` | `#OverrideNote.success` |
 | Пометка «перекрыто» с действием | `<OverrideNote by="extension" icon={…} action={<Button size="sm">}>` | `#OverrideNote.action` |
 | Пометка «перекрыто» без действия | `<OverrideNote by="extension" icon={…}>` | `#OverrideNote.plain` |
 | Пометка «перекрыто» ремаппером | `<OverrideNote by="remapper"><Kbd>…</Kbd></OverrideNote>` | `#OverrideNote.remapper` |
@@ -379,6 +389,7 @@
 
 | Имя | Код | Якорь |
 | --- | --- | --- |
+| Метка режима Vim | `<VimModeLabel mode="command" \| "insert" indicator="outline">` | `#VimForm.mode` |
 | Форма настроек с клавишами Vim | `useVimFormKeys · <VimFormLabels> · <VimFormHintBar> · <VimFormKeysHelp> · <VimSelect> · data-vim-item` | `#VimForm.settings` |
 | Окно настроек: список разделов и раздел | `useVimSettingsKeys · <VimSectionLetter> · <VimSettingsHintBar> · <VimSettingsKeysHelp> · <VimFormLabels>` | `#VimForm.settings-sections` |
 

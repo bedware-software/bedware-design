@@ -35,3 +35,4 @@ export {
 } from './settings'
 export { useVimSettingsKeys, type VimSettingsKeysOptions, type VimSettingsKeys } from './useVimSettingsKeys'
 export { VimSectionLetter, VimSettingsHintBar, VimSettingsKeysHelp } from './VimSettings'
+export { VimModeLabel, type VimModeLabelProps } from './VimModeLabel'

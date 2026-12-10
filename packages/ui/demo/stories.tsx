@@ -7,10 +7,10 @@ import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
-  ListRow, Menu, MenuHeader, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
+  ListRow, Menu, MenuHeader, UrlLine, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
   Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip,
 } from '../src'
-import { VimFormContext, VimFormHintBar, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
+import { VimFormContext, VimFormHintBar, VimModeLabel, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
 
 const Line = ({ cap, children }: { cap: string; children: ReactNode }) => (
   <div className="line"><span className="cap">{cap}</span>{children}</div>
@@ -88,6 +88,8 @@ const iconButtonSamples: Sample[] = [
     () => <span style={{ display: 'inline-flex', gap: 2 }}><IconButton size={32} label="Назад">{icons.back(16)}</IconButton><IconButton size={32} label="Обновить">{icons.reload(16)}</IconButton><IconButton size={32} label="Закрепить" pressed>{icons.pin(16)}</IconButton></span>),
   s('bare', 'Кнопка шапки без рамки', '32 · без рамки, шапка', '<IconButton bare size={32}> · <Button variant="bare">',
     () => <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Button variant="bare" icon={icons.folder(14)}>Work</Button><IconButton bare size={32} label="Назад">{icons.back(16)}</IconButton><IconButton bare size={32} label="Обновить" pressed>{icons.reload(16)}</IconButton><IconButton bare size={32} label="Расширения">{icons.window(16)}<Count>3</Count></IconButton><IconButton bare size={32} label="Обновить" disabled>{icons.reload(16)}</IconButton></span>),
+  s('on-plate', 'Кнопка без рамки на жёлтой пластине', 'на пластине', '<div className="bw-plate-area"><IconButton bare>',
+    () => <span className="bw-plate-area" style={{ display: 'inline-flex', gap: 2, padding: 4 }}><IconButton bare size={32} label="Назад">{icons.back(16)}</IconButton><IconButton bare size={32} label="Обновить">{icons.reload(16)}</IconButton><IconButton bare size={32} label="Закрепить">{icons.pin(16)}</IconButton></span>),
   s('sm', 'Кнопка-значок малая', '24 и 20', '<IconButton size={24}> · <IconButton size={20}>',
     () => <><IconButton size={24} label="Изменить">{icons.pencil(13)}</IconButton><IconButton size={24} label="Закрыть" danger>{icons.x(13)}</IconButton><IconButton size={20} label="Изменить">{icons.pencil(12)}</IconButton><IconButton size={20} label="Удалить" danger>{icons.trash(12)}</IconButton></>),
   s('in-row', 'Кнопка-значок в строке', 'в строке', '<IconButton danger label="Убрать из списка">',
@@ -97,6 +99,8 @@ const iconButtonSamples: Sample[] = [
 // ——— Поля и выбор ———
 
 const fieldSamples: Sample[] = [
+  s('box', 'Поле-коробка без input', 'не input', '<div className="bw-field bw-field--box bw-field--sm"> · bw-field--auto',
+    () => <div className="bw-field bw-field--box bw-field--sm grow" tabIndex={0}><span className="bw-field__side">{icons.search(13)}</span><span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>bedware.software/runwa</span></div>),
   s('empty', 'Поле пустое', 'пустое', '<InputField placeholder="…">', () => <InputField placeholder="например, ktalk.exe" boxClassName="grow" />),
   s('mono', 'Поле моноширинное', 'моно', '<InputField mono>', () => <InputField mono defaultValue="ktalk.exe" boxClassName="grow" />),
   s('error', 'Поле с ошибкой', 'ошибка', '<Field label="…" error="…">', () => {
@@ -198,6 +202,25 @@ const selectSamples: Sample[] = [
     const [engine, setEngine] = useState('ddg')
     return <SelectList label="Поисковая система" options={ENGINES} value={engine} active={ENGINES.findIndex((o) => o.value === engine)} onPick={(i) => { if (!ENGINES[i].disabled) setEngine(ENGINES[i].value) }} style={{ position: 'static', zIndex: 'auto', width: 200 }} />
   }),
+]
+
+const urlLineSamples: Sample[] = [
+  bare('command', 'Адресная строка линией', '<UrlLine> · <input className="bw-urlline__input">', () => (
+    <UrlLine style={{ maxWidth: 520 }}>
+      <IconButton bare label="Сайт">{icons.window(14)}</IconButton>
+      <input className="bw-urlline__input" defaultValue="https://bedware.software/runwa" aria-label="Адрес" />
+      <VimModeLabel mode="command" />
+      <IconButton bare label="Обновить">{icons.reload(14)}</IconButton>
+    </UrlLine>
+  )),
+  bare('insert', 'Адресная строка линией в режиме INSERT', '<UrlLine mode="insert">', () => (
+    <UrlLine mode="insert" style={{ maxWidth: 520 }}>
+      <IconButton bare label="Сайт">{icons.window(14)}</IconButton>
+      <input className="bw-urlline__input" defaultValue="bedware.software" aria-label="Адрес" />
+      <VimModeLabel mode="insert" />
+      <IconButton bare label="Обновить">{icons.reload(14)}</IconButton>
+    </UrlLine>
+  )),
 ]
 
 const segmentedSamples: Sample[] = [
@@ -403,6 +426,12 @@ const noticeSamples: Sample[] = [
 
 const shield = svg(<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z" />, 16)
 const overrideSamples: Sample[] = [
+  bare('success', 'Пометка «усилено»', '<OverrideNote tone="success" label="Vimperium superpowers" icon={…}>', () => (
+    <PanelRow title="Use Vimperium password manager" description="Save and fill passwords for websites.">
+      <Switch checked onChange={() => {}} label="Use Vimperium password manager" />
+      <OverrideNote tone="success" by="extension" label="Vimperium superpowers" icon={shield}>Bitwarden</OverrideNote>
+    </PanelRow>
+  )),
   bare('action', 'Пометка «перекрыто» с действием', '<OverrideNote by="extension" icon={…} action={<Button size="sm">}>', () => (
     <PanelRow title="Use Vimperium password manager" description="Save and fill passwords for websites.">
       <Switch checked={false} onChange={() => {}} label="Use Vimperium password manager" disabled />
@@ -700,6 +729,8 @@ function VimSettingsDemo() {
 }
 
 const vimFormSamples: Sample[] = [
+  s('mode', 'Метка режима Vim', 'режим', '<VimModeLabel mode="command" | "insert" indicator="outline">',
+    () => <><VimModeLabel mode="command" /><VimModeLabel mode="command" indicator="outline" /><VimModeLabel mode="insert" /></>),
   bare('settings', 'Форма настроек с клавишами Vim', 'useVimFormKeys · <VimFormLabels> · <VimFormHintBar> · <VimFormKeysHelp> · <VimSelect> · data-vim-item',
     VimFormDemo, { wide: true }),
   bare('settings-sections', 'Окно настроек: список разделов и раздел', 'useVimSettingsKeys · <VimSectionLetter> · <VimSettingsHintBar> · <VimSettingsKeysHelp> · <VimFormLabels>',
@@ -738,9 +769,10 @@ export const stories: Story[] = [
   { name: 'ColorHotkey', title: 'Поле цвета и запись сочетания', group: 'Формы', tab: 'inputs', height: 235, subtitle: 'Образец в поле; сочетание клавиш кнопкой: не задано, задано, запись, занято', covers: ['ColorField', 'HotkeyButton'], samples: colorHotkeySamples },
   { name: 'Slider', title: 'Ползунок и полоса прогресса', group: 'Формы', tab: 'inputs', height: 320, subtitle: 'Бегунок-пластина, риска значения по умолчанию; прогресс со штриховкой: доля, пауза, ошибка, размер неизвестен', covers: ['Slider', 'Progress'], samples: sliderSamples },
   { name: 'Select', title: 'Выпадающий список', group: 'Формы', tab: 'inputs', height: 260, subtitle: 'Кнопка-поле и список с клавиатурой', covers: ['Select', 'SelectList'], samples: selectSamples },
+  { name: 'UrlLine', title: 'Адресная строка линией', group: 'Формы', tab: 'inputs', height: 150, subtitle: 'Без рамки, линия под строкой; INSERT: в тёмной — жёлтая линия, в светлой — вся строка пластиной', covers: ['UrlLine'], wrap: (c) => <div style={{ display: 'grid', gap: 18 }}>{c}</div>, samples: urlLineSamples },
   { name: 'Segmented', title: 'Сегменты', group: 'Формы', tab: 'inputs', height: 235, subtitle: 'Один выбор из нескольких кнопок', covers: ['Segmented'], samples: segmentedSamples },
   { name: 'Switch', title: 'Переключатель', group: 'Формы', tab: 'inputs', height: 180, subtitle: 'Три размера, включён, выключен, недоступен', covers: ['Switch'], samples: switchSamples },
-  { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', tab: 'keyboard', height: 860, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш; окно настроек в два места — список разделов и раздел', covers: ['VimFormLabels', 'VimFormHintBar', 'VimFormCursorHints', 'VimFormKeysHelp', 'KeysHelp', 'VimSelect', 'VimSectionLetter', 'VimSettingsHintBar', 'VimSettingsKeysHelp'], samples: vimFormSamples },
+  { name: 'VimForm', title: 'Навигация по форме с клавиатуры', group: 'Формы', tab: 'keyboard', height: 860, subtitle: 'Клавиши Vim в настройках: курсор-кольцо, буквенные метки, режимы COMMAND и INSERT, полоса подсказок, таблица клавиш; окно настроек в два места — список разделов и раздел', covers: ['VimFormLabels', 'VimFormHintBar', 'VimFormCursorHints', 'VimFormKeysHelp', 'KeysHelp', 'VimSelect', 'VimSectionLetter', 'VimSettingsHintBar', 'VimSettingsKeysHelp', 'VimModeLabel'], samples: vimFormSamples },
   { name: 'Panel', title: 'Панель', group: 'Контейнеры', tab: 'panels', height: 350, subtitle: 'Шапка с плашкой, строки, выбранная строка, подвал', covers: ['Panel', 'PanelHeader', 'PanelRow', 'PanelFooter'], samples: panelSamples },
   { name: 'Menu', title: 'Меню', group: 'Контейнеры', tab: 'panels', height: 195, subtitle: 'Заголовок, значки, клавиши, разделитель, опасный и выключенный пункт; текущий, с действиями, подменю, акцентный', covers: ['Menu', 'MenuHeader', 'MenuItem', 'MenuSeparator'], wrap: topLine, samples: menuSamples },
   { name: 'Nav', title: 'Боковая навигация', group: 'Контейнеры', tab: 'panels', height: 240, subtitle: 'Пункты настроек, подписи групп, переключатель модуля', covers: ['Nav', 'NavGroup', 'NavItem'], samples: navSamples },
