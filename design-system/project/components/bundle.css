@@ -433,7 +433,12 @@
 .bw-seg--wrap { flex-wrap: wrap; }
 .bw-seg__opt { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--space-1-5); height: 30px; padding: 0 var(--space-3); border: 0; border-radius: 0; background: none; outline: none; cursor: pointer; white-space: nowrap;
   font: 500 12px/16px var(--font-sans); color: var(--text-muted); transition: color 150ms, background-color 150ms; }
-.bw-seg__opt:hover { color: var(--text); background: var(--surface-3); }
+/* наведение — заливка ::before; у крайних вариантов она повторяет срез дорожки (первый — слева вверху, последний — справа внизу), иначе в углу виден клин */
+.bw-seg__opt:hover:not(:disabled):not([aria-checked="true"]) { color: var(--text); }
+.bw-seg__opt:hover:not(:disabled):not([aria-checked="true"])::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--surface-3);
+  clip-path: polygon(var(--seg-tl, 0px) 0, 100% 0, 100% calc(100% - var(--seg-br, 0px)), calc(100% - var(--seg-br, 0px)) 100%, 0 100%, 0 var(--seg-tl, 0px)); }
+.bw-seg__opt:first-child:hover::before { --seg-tl: var(--cut); }
+.bw-seg__opt:last-child:hover::before { --seg-br: var(--cut); }
 .bw-seg__opt:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .bw-seg__opt[aria-checked="true"] { color: var(--on-plate); background: none; }
 .bw-seg__opt[aria-checked="true"]::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--plate); box-shadow: inset 0 -3px 0 var(--plate-edge), inset 0 0 0 1px var(--plate-outline);
