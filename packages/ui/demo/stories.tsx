@@ -6,8 +6,8 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
-  Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
-  ListRow, Menu, MenuHeader, UrlLine, Chips, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, SectionTitle, Segmented, Select, SelectList,
+  Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HintButton, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
+  ListRow, Menu, MenuHeader, UrlLine, Chips, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, RowTitle, SectionTitle, Segmented, Select, SelectList,
   Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip,
 } from '../src'
 import { VimFormContext, VimFormHintBar, VimModeLabel, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
@@ -37,6 +37,10 @@ const icons = {
   alert: (s?: number) => svg(<><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></>, s),
   gear: (s?: number) => svg(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></>, s),
   keys: (s?: number) => svg(<><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" /></>, s),
+  globe: (s?: number) => svg(<><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></>, s),
+  user: (s?: number) => svg(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>, s),
+  key: (s?: number) => svg(<><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2" /></>, s),
+  file: (s?: number) => svg(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>, s),
   monitor: (s?: number) => svg(<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>, s),
 }
 
@@ -380,6 +384,29 @@ const listRowSamples: Sample[] = [
       </div>
     )
   }),
+  bare('two', 'Строка в две строки', '<ListRow icon subtitle expanded side selected>', () => {
+    const [at, setAt] = useState(1)
+    const [open, setOpen] = useState<number | null>(0)
+    const rows = [
+      { name: 'GitHub', login: 'bedware', host: 'github.com' },
+      { name: 'Coolify', login: 'admin@bedware.software', host: 'coolify.bedware.software' },
+      { name: 'Очень длинное название сайта, которое не помещается в строку', login: 'someone.with.a.long.login@example.org', host: 'accounts.example.org' },
+    ]
+    const side = <><IconButton size={24} label="Скопировать логин">{icons.user(12)}</IconButton><IconButton size={24} label="Скопировать пароль">{icons.key(12)}</IconButton><IconButton size={24} label="Изменить">{icons.pencil(12)}</IconButton><IconButton size={24} label="Удалить" danger>{icons.trash(12)}</IconButton></>
+    return (
+      <div role="listbox" aria-label="Сохранённые пароли" style={{ width: 460, border: '1px solid var(--bw-border)', background: 'var(--bw-surface-1)' }}>
+        {rows.map((row, i) => (
+          <div key={row.name} style={i ? { borderTop: '1px solid var(--bw-border)' } : undefined}>
+            <ListRow icon={icons.globe(14)} subtitle={`${row.login} · ${row.host}`} expanded={open === i} selected={at === i} side={side}
+              onClick={() => { setAt(i); setOpen(open === i ? null : i) }}>{row.name}</ListRow>
+            {open === i && <div style={{ margin: '0 8px 12px 56px', padding: '6px 12px', background: 'var(--bw-surface-2)', border: '1px solid var(--bw-border)', font: '400 13px/20px var(--bw-font-sans)' }}>https://{row.host}</div>}
+          </div>
+        ))}
+      </div>
+    )
+  }),
+  s('title', 'Заголовок строки, который открывает', 'заголовок', '<RowTitle> · <RowTitle disabled> · <RowTitle gone>',
+    () => <><RowTitle title="Открыть annual-report-2026.pdf">annual-report-2026.pdf</RowTitle><RowTitle disabled>vimperium-setup.zip</RowTitle><RowTitle gone>old-invoice.pdf</RowTitle><RowTitle size="sm">Малый, 13px</RowTitle></>),
 ]
 
 const RESULTS = [
@@ -551,6 +578,8 @@ const kbdSamples: Sample[] = [
     () => <><Button variant="primary" keys="↵">Сохранить</Button><Button keys={['⌘', 'S']}>Сохранить как</Button><Button variant="danger" keys="d">Удалить</Button></>),
   s('hintbar', 'Полоса подсказок', 'полоса', '<HintBar><Hint label="…" keys={[…]} /></HintBar>',
     () => <div className="grow frame"><HintBar><Hint label="Открыть" keys={['↵']} /><Hint label="Вниз / вверх" keys={['j', 'k']} /><Hint label="Закрыть" keys={['Esc']} /><Hint label="Все клавиши" keys={['?']} /></HintBar></div>),
+  s('hintbutton', 'Подсказка-кнопка', 'кнопка', '<HintButton icon label keys onClick>',
+    () => <div className="grow frame"><HintBar><Hint label="Открыть здесь" keys={['↵']} /><HintButton icon={icons.globe(12)} label="Открыть в Firefox" keys={['Ctrl', '↵']} title="Передать ссылку другому браузеру" /><Hint label="Закрыть" keys={['Esc']} /></HintBar></div>),
 ]
 
 const tooltipSamples: Sample[] = [
@@ -795,11 +824,11 @@ export const stories: Story[] = [
   { name: 'OverrideNote', title: 'Пометка «перекрыто»', group: 'Контейнеры', tab: 'messages', height: 270, subtitle: 'Настройку задаёт кто-то снаружи: кто, чем, действие', covers: ['OverrideNote'], wrap: (c) => <Panel style={{ maxWidth: 560 }}>{c}</Panel>, samples: overrideSamples },
   { name: 'Toast', title: 'Всплывающее уведомление', group: 'Контейнеры', tab: 'messages', height: 420, subtitle: 'Четыре вида: пластина, полоса, ярлык, черта; запись, ожидание, успех, ошибка', covers: ['Toast'], wrap: (c) => <div style={{ display: 'grid', gap: 18 }}>{c}</div>, samples: toastSamples },
   { name: 'FormDialog', title: 'Диалог с формой', group: 'Контейнеры', tab: 'messages', height: 330, subtitle: 'Шапка с плашкой, поля, кнопки, полоса подсказок', covers: ['FormDialog'], wrap: topLine, samples: formDialogSamples },
-  { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', tab: 'panels', height: 250, subtitle: 'Строка 32px со значком и пояснением; ярлык группы', covers: ['ListRow', 'GroupTitle'], samples: listRowSamples },
+  { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', tab: 'panels', height: 560, subtitle: 'Строка 32px со значком и пояснением; строка в две строки с плиткой; заголовок, который открывает; ярлык группы', covers: ['ListRow', 'GroupTitle', 'RowTitle'], samples: listRowSamples },
   { name: 'Tooltip', title: 'Подсказка при наведении', group: 'Метки', tab: 'marks', height: 180, subtitle: 'Маленькая пластина, с клавишей и без', covers: ['Tooltip', 'Tip'], samples: tooltipSamples },
   { name: 'ConfirmDialog', title: 'Диалог подтверждения', group: 'Контейнеры', tab: 'messages', height: 410, subtitle: 'Сообщение 14px, кнопки, полоса подсказок', covers: ['ConfirmDialog'], wrap: topLine, samples: confirmSamples },
   { name: 'PaletteRows', title: 'Строки палитры', group: 'Контейнеры', tab: 'panels', height: 330, subtitle: 'Высокая со значком и плотная с клавишей', covers: ['ResultRow', 'CommandRow', 'RowKey'], wrap: topLine, samples: paletteSamples },
-  { name: 'Kbd', title: 'Клавиша и полоса подсказок', group: 'Метки', tab: 'marks', height: 215, subtitle: 'Обычная, на поле, на кнопке; полоса подсказок', covers: ['Kbd', 'Hint', 'HintBar'], samples: kbdSamples },
+  { name: 'Kbd', title: 'Клавиша и полоса подсказок', group: 'Метки', tab: 'marks', height: 265, subtitle: 'Обычная, на поле, на кнопке; полоса подсказок; подсказка-кнопка', covers: ['Kbd', 'Hint', 'HintButton', 'HintBar'], samples: kbdSamples },
   { name: 'Marks', title: 'Мелкие формы', group: 'Метки', tab: 'marks', height: 330, subtitle: 'Счётчик на кнопке, значок на пластине, образец цвета, точка, полоса прокрутки — без кругов', covers: ['Count', 'IconPlate', 'ColorSwatch', 'Dot'], samples: marksSamples },
   { name: 'Badge', title: 'Бейдж', group: 'Метки', tab: 'marks', height: 135, subtitle: 'Статусы: пять тонов', covers: ['Badge'], samples: badgeSamples },
   { name: 'Tag', title: 'Метка', group: 'Метки', tab: 'marks', height: 80, subtitle: 'Наклонная метка-пластина', covers: ['Tag'], samples: tagSamples },

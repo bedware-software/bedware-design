@@ -296,6 +296,8 @@
 | Имя | Код | Якорь |
 | --- | --- | --- |
 | Плотный список с заголовками групп | `<GroupTitle> · <ListRow icon note selected side>` | `#ListRow.list` |
+| Строка в две строки | `<ListRow icon subtitle expanded side selected>` | `#ListRow.two` |
+| Заголовок строки, который открывает | `<RowTitle> · <RowTitle disabled> · <RowTitle gone>` | `#ListRow.title` |
 
 ### Строки палитры — `#PaletteRows`
 
@@ -366,6 +368,7 @@
 | Клавиша на поле | `<Kbd on="field">` | `#Kbd.field` |
 | Клавиша на кнопке | `<Button keys="↵"> · keys={["⌘", "S"]}` | `#Kbd.button` |
 | Полоса подсказок | `<HintBar><Hint label="…" keys={[…]} /></HintBar>` | `#Kbd.hintbar` |
+| Подсказка-кнопка | `<HintButton icon label keys onClick>` | `#Kbd.hintbutton` |
 
 ### Мелкие формы — `#Marks`
 

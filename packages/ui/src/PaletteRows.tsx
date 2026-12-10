@@ -79,8 +79,12 @@ export function CommandRow({ rowKey, rowKeyQuiet, keys, selected = false, classN
 export interface ListRowProps extends HTMLAttributes<HTMLDivElement> {
   /** Клавиша строки у левого края: метка для набора или номер (как у CommandRow). */
   rowKey?: ReactNode
-  /** Значок 16px слева. */
+  /** Значок 16px слева; в строке с подписью (subtitle) — значок 14–16px в плитке 32px со срезами. */
   icon?: ReactNode
+  /** Подпись под заголовком: строка становится двухстрочной (48px), значок — в плитке, кнопки side — под курсором, на выбранной и в фокусе. */
+  subtitle?: ReactNode
+  /** Строка раскрывает запись под собой: шеврон справа, aria-expanded. undefined — не раскрывается. */
+  expanded?: boolean
   /** Пояснение у правого края. */
   note?: ReactNode
   /** Элементы управления справа (IconButton size={24}). */
@@ -89,15 +93,22 @@ export interface ListRowProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>
 }
 
-/** Плотная строка списка 32px: значок, подпись в одну строку с обрезкой, пояснение справа.
+const CHEVRON = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+
+/** Строка списка. Без subtitle — плотная 32px: значок, подпись в одну строку с обрезкой, пояснение справа.
+ *  С subtitle — в две строки: плитка со значком, заголовок и подпись под ним (сохранённые пароли, записи с подробностями).
  *  Вне списка с выбором передайте свой role (например role="listitem") — он заменит role="option". */
-export function ListRow({ rowKey, icon, note, side, selected = false, className, children, ...rest }: ListRowProps) {
+export function ListRow({ rowKey, icon, subtitle, expanded, note, side, selected = false, className, children, ...rest }: ListRowProps) {
+  const two = subtitle !== undefined && subtitle !== null
   return (
-    <div role="option" aria-selected={selected} className={cx('bw-listrow', className)} {...rest}>
+    <div role="option" aria-selected={selected} aria-expanded={expanded} className={cx('bw-listrow', two && 'bw-listrow--two', className)} {...rest}>
       {rowKey !== undefined && <RowKey>{rowKey}</RowKey>}
-      {icon && <span className="bw-listrow__icon">{icon}</span>}
-      <span className="bw-listrow__label">{children}</span>
+      {icon && <span className={two ? 'bw-listrow__tile' : 'bw-listrow__icon'}>{icon}</span>}
+      {two
+        ? <span className="bw-listrow__body"><span className="bw-listrow__label">{children}</span><span className="bw-listrow__sub">{subtitle}</span></span>
+        : <span className="bw-listrow__label">{children}</span>}
       {note && <span className="bw-listrow__note">{note}</span>}
+      {expanded !== undefined && <span className="bw-listrow__chevron">{CHEVRON}</span>}
       {side && <span className="bw-listrow__side">{side}</span>}
     </div>
   )

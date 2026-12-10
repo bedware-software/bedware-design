@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
 import { cx } from './util'
 
 export interface KbdProps extends HTMLAttributes<HTMLElement> {
@@ -19,6 +19,26 @@ export function Hint({ label, keys }: { label: ReactNode; keys: ReactNode[] }) {
       {label}
       {keys.map((key, i) => <Kbd key={i}>{key}</Kbd>)}
     </span>
+  )
+}
+
+export interface HintButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  label: ReactNode
+  keys: ReactNode[]
+  /** Значок 12px перед подписью: по нему видно, что подсказку можно нажать. */
+  icon?: ReactNode
+  ref?: Ref<HTMLButtonElement>
+}
+
+/** Подсказка, по которой можно щёлкнуть: то же действие, что и её клавиши. В покое — как Hint со значком,
+ *  под курсором — пластина под всей подсказкой. Ставится в HintBar рядом с обычными Hint. */
+export function HintButton({ label, keys, icon, className, type = 'button', ...rest }: HintButtonProps) {
+  return (
+    <button type={type} className={cx('bw-hint', 'bw-hint--button', className)} {...rest}>
+      {icon && <span className="bw-hint__icon">{icon}</span>}
+      {label}
+      {keys.map((key, i) => <Kbd key={i}>{key}</Kbd>)}
+    </button>
   )
 }
 

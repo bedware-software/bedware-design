@@ -358,6 +358,30 @@
 .bw-listrow__side { display: inline-flex; flex: none; align-items: center; gap: 2px; }
 .bw-listrow:hover { background: var(--surface-3); }
 .bw-listrow[aria-selected="true"] { background: var(--selected-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.bw-listrow[aria-selected="true"] :is(.bw-listrow__icon, .bw-listrow__tile) { color: var(--text); }
+/* строка в две строки (раунд D, вариант B): плитка 32px со срезами и рамкой, заголовок 13, подпись 11; кнопки справа — под курсором, на выбранной и в фокусе */
+.bw-listrow--two { height: auto; min-height: 48px; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
+.bw-listrow__tile { --lt-cut: 6px; position: relative; isolation: isolate; flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.bw-listrow__tile::before, .bw-listrow__tile::after { content: ''; position: absolute; z-index: -1; }
+.bw-listrow__tile::before { inset: 0; background: var(--border-strong); clip-path: polygon(var(--lt-cut) 0, 100% 0, 100% calc(100% - var(--lt-cut)), calc(100% - var(--lt-cut)) 100%, 0 100%, 0 var(--lt-cut)); }
+.bw-listrow__tile::after { --lt-in: calc(var(--lt-cut) - .59px); inset: 1px; background: var(--surface-2); clip-path: polygon(var(--lt-in) 0, 100% 0, 100% calc(100% - var(--lt-in)), calc(100% - var(--lt-in)) 100%, 0 100%, 0 var(--lt-in)); }
+.bw-listrow__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bw-listrow--two .bw-listrow__label { flex: none; font: 500 13px/18px var(--font-sans); }
+.bw-listrow__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11px/14px var(--font-sans); color: var(--text-muted); }
+.bw-listrow__chevron { flex: none; display: inline-flex; color: var(--text-muted); transition: transform 150ms; }
+.bw-listrow[aria-expanded="true"] .bw-listrow__chevron { transform: rotate(180deg); }
+.bw-listrow--two .bw-listrow__side { opacity: 0; transition: opacity 150ms; }
+.bw-listrow--two:is(:hover, [aria-selected="true"], :focus-within) .bw-listrow__side { opacity: 1; }
+
+/* ── заголовок строки, который открывает то, что назван ── не ссылка: цвет текста; под курсором подчёркивание 2px цветом accent (раунд D, вариант B).
+   Выключенный (открыть пока нечего) — text-muted без подчёркивания; --gone — объекта больше нет: зачёркнут. */
+.bw-rowtitle { display: inline-flex; min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; outline: none; cursor: pointer; text-align: left; font: 500 14px/20px var(--font-sans); color: var(--text); }
+.bw-rowtitle--sm { font-size: 13px; line-height: 18px; }
+.bw-rowtitle > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-underline-offset: 4px; }
+.bw-rowtitle:not(:disabled):hover > span { text-decoration: underline 2px; text-decoration-color: var(--accent); }
+.bw-rowtitle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bw-rowtitle:disabled { cursor: default; color: var(--text-muted); }
+.bw-rowtitle--gone > span { text-decoration: line-through; }
 
 /* ── панель ── карточка 8px; плашка с номером в шапке; строки px 16 py 12 */
 .bw-panel { position: relative; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: linear-gradient(var(--surface-2), var(--surface-1)); overflow: hidden; }
@@ -549,6 +573,16 @@
   border-top: 1px solid var(--border); background: var(--surface-1); font: 500 11px/1 var(--font-sans); color: var(--text-muted); }
 .bw-hintbar--wrap { flex-wrap: wrap; row-gap: var(--space-1-5); height: auto; padding: var(--space-2) var(--space-4); overflow: visible; }
 .bw-hint { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+/* подсказка-кнопка (раунд D, вариант B): в покое как подсказка, со значком; под курсором — пластина со срезами под всей подсказкой, клавиши «на кнопке» */
+.bw-hint--button { --hb-cut: 4px; position: relative; isolation: isolate; height: 24px; padding: 0 6px; border: 0; background: none; outline: none; cursor: pointer; font: inherit; color: inherit; transition: color 150ms; }
+.bw-hint--button::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(var(--hb-cut) 0, 100% 0, 100% calc(100% - var(--hb-cut)), calc(100% - var(--hb-cut)) 100%, 0 100%, 0 var(--hb-cut)); transition: background-color 150ms, box-shadow 150ms; }
+.bw-hint__icon { display: inline-flex; flex: none; }
+.bw-hint--button:not(:disabled):hover { color: var(--on-plate); }
+.bw-hint--button:not(:disabled):hover::before { background: var(--plate); box-shadow: inset 0 -2px 0 var(--plate-edge); }
+.bw-hint--button:not(:disabled):active::before { background: var(--plate-pressed); box-shadow: inset 0 2px 0 var(--plate-edge); }
+.bw-hint--button:not(:disabled):hover .bw-kbd { border-color: color-mix(in srgb, currentColor 30%, transparent); background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
+.bw-hint--button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bw-hint--button:disabled { cursor: not-allowed; color: var(--text-dim); }
 
 /* ── бейдж ── статус: прямоугольный, 10px заглавными; цвет тона и его же заливка 15% */
 .bw-badge { --badge-c: var(--text-muted); display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; white-space: nowrap;

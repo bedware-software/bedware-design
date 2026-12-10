@@ -63,3 +63,21 @@ export function LinkButton({ mono, icon, className, children, type = 'button', .
     </button>
   )
 }
+
+export interface RowTitleProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** sm — 13px, для строк в две строки (ListRow с subtitle); md — 14px (по умолчанию). */
+  size?: 'md' | 'sm'
+  /** Того, что назван, больше нет (файл удалён, загрузка отменена): зачёркнут и не нажимается. */
+  gone?: boolean
+  ref?: Ref<HTMLButtonElement>
+}
+
+/** Заголовок строки, который открывает то, что назван (имя файла в загрузках). Не ссылка: цвет текста,
+ *  под курсором подчёркивание 2px цветом accent. Выключенный — когда открыть пока нечего. */
+export function RowTitle({ size = 'md', gone, disabled, className, children, type = 'button', ...rest }: RowTitleProps) {
+  return (
+    <button type={type} disabled={disabled || gone} className={cx('bw-rowtitle', size === 'sm' && 'bw-rowtitle--sm', gone && 'bw-rowtitle--gone', className)} {...rest}>
+      <span>{children}</span>
+    </button>
+  )
+}
