@@ -377,7 +377,7 @@ const closeTab = <IconButton size={24} label="Закрыть вкладку">{ic
 const groupSide = <><IconButton size={24} label="Добавить вкладку">{icons.plus(12)}</IconButton><IconButton size={24} label="Закрыть группу">{icons.x(12)}</IconButton></>
 
 const treeSamples: Sample[] = [
-  bare('sidebar', 'Сайдбар: вкладки и группы', '<TreeList gutter> · <TreeGroup name count color expanded onPillClick onHeadClick current marks side> · <TreeRow rowKey icon current picked side> · <TreeNewRow keys>', () => {
+  bare('sidebar', 'Сайдбар: вкладки и группы', '<TreeList gutter> · <TreeGroup name count color expanded onPillClick onHeadClick current marks side> · <TreeRow rowKey icon current picked shown side> · <TreeNewRow keys>', () => {
     const [open, setOpen] = useState(true)
     const [cur, setCur] = useState('d')
     const [picked, setPicked] = useState<string[]>([])
@@ -395,7 +395,7 @@ const treeSamples: Sample[] = [
           {tab('g', '#2f9e44', 'K', 'Kuma — status')}
         </TreeGroup>
         <TreeGroup name="Чтение" count={4} color={'#7FB87F'} rowKey="h" marks={icons.sound(12)} side={groupSide} />
-        {tab('j', '#c4302b', 'Y', 'YouTube')}
+        <TreeRow rowKey="j" icon={fav('#c4302b', 'Y')} side={closeTab} shown>YouTube — во второй панели</TreeRow>
         <TreeNewRow icon={icons.plus(14)} keys={['Ctrl', 'T']}>New Tab</TreeNewRow>
       </TreeList>
     )

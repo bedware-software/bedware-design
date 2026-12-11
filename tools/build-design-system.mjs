@@ -392,12 +392,12 @@ React: \`<ListRow icon note side selected>\`, \`<ListRow icon subtitle expanded 
 - Ярлык-пластина \`plate\` у левого края: моноширинный 10px заглавными, скос справа, кромка снизу.
 - Ставится над группой строк в палитре и списках; в выпадающем меню — \`MenuHeader\`.`,
   Tree: `Дерево сайдбара и Bookshelf: вкладки, группы вкладок, место при перетаскивании, строка «New Tab».
-React: \`<TreeList gutter size density>\`, \`<TreeRow rowKey lead icon marks side current picked ghost>\`, \`<TreeGroup name count color expanded onPillClick onHeadClick rename dropTarget>\`, \`<TreeDrop>\`, \`<TreeNewRow icon keys>\`.
+React: \`<TreeList gutter size density>\`, \`<TreeRow rowKey lead icon marks side current picked ghost shown>\`, \`<TreeGroup name count color expanded onPillClick onHeadClick rename dropTarget>\`, \`<TreeDrop>\`, \`<TreeNewRow icon keys>\`.
 
 ## Вкладка
 - Строка 32px (\`size="lg"\` — 40px, для Bookshelf): фавиконка 16px, подпись 12px \`text-muted\` с обрезкой, \`side\` (закрыть) — под курсором и в фокусе.
 - \`gutter\` — ширина колонки меток Vim слева (в Vimperium 33px); метка строки \`rowKey\` стоит в ней.
-- Текущая (\`current\`) — \`selected-bg\` и полоса \`accent\` 3px у края; выделенные вместе (\`picked\`, Ctrl+щелчок) — заливка \`plate\` 20%; ту, что тащат (\`ghost\`), — бледная.
+- Текущая (\`current\`) — \`selected-bg\` и полоса \`accent\` 3px у края; выделенные вместе (\`picked\`, Ctrl+щелчок) — заливка \`plate\` 20%; ту, что тащат (\`ghost\`), — бледная; видная во второй панели split view (\`shown\`) — как текущая, но тише: \`selected-bg\` и серая полоса \`border-strong\` у края.
 - \`marks\` — значки состояния справа, видны всегда (звук, автообновление); \`side\` — кнопки, видны под курсором и в фокусе.
 - \`lead\` — своя готовая метка приложения в колонке меток, без рамки \`RowKey\`.
 - \`density="compact"\` у \`TreeList\` — строки 24px вместо 32 (настройка плотности).

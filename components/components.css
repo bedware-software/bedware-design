@@ -393,6 +393,7 @@
 .bw-tree-row__side { display: inline-flex; flex: none; align-items: center; gap: 2px; opacity: 0; transition: opacity var(--bw-duration-fast); }
 .bw-tree-row:is(:hover, :focus-within) .bw-tree-row__side { opacity: 1; }
 /* текущая — как выбранная строка списка; выделенные (несколько, Ctrl+щелчок) — пластина 20%; тащат — бледная */
+.bw-tree-row--shown { background-color: var(--bw-selected-bg); color: var(--bw-text); box-shadow: inset 3px 0 0 var(--bw-border-strong); }
 .bw-tree-row[aria-current="true"] { background-color: var(--bw-selected-bg); color: var(--bw-text); box-shadow: inset 3px 0 0 var(--bw-accent); }
 .bw-tree-row[aria-current="true"] > .bw-rowkey { border-color: var(--bw-accent); }
 .bw-tree-row[aria-selected="true"] { background-color: color-mix(in srgb, var(--bw-plate) 20%, transparent); color: var(--bw-text); }

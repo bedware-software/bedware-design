@@ -303,7 +303,7 @@
 
 | Имя | Код | Якорь |
 | --- | --- | --- |
-| Сайдбар: вкладки и группы | `<TreeList gutter> · <TreeGroup name count color expanded onPillClick onHeadClick current marks side> · <TreeRow rowKey icon current picked side> · <TreeNewRow keys>` | `#Tree.sidebar` |
+| Сайдбар: вкладки и группы | `<TreeList gutter> · <TreeGroup name count color expanded onPillClick onHeadClick current marks side> · <TreeRow rowKey icon current picked shown side> · <TreeNewRow keys>` | `#Tree.sidebar` |
 | Перетаскивание и переименование | `<TreeRow ghost> · <TreeDrop> · <TreeGroup dropTarget> · <TreeGroup rename>` | `#Tree.drag` |
 | Плотный сайдбар | `<TreeList density="compact">` | `#Tree.compact` |
 | Bookshelf: крупнее, без колонки меток | `<TreeList size="lg">` | `#Tree.bookshelf` |

@@ -35,6 +35,8 @@ interface TreeLineProps {
   picked?: boolean
   /** Строку тащат: бледная. */
   ghost?: boolean
+  /** Видна во второй панели split view: как текущая, но тише — selected-bg и серая полоса у края. */
+  shown?: boolean
 }
 
 function lineAttrs({ current, picked }: TreeLineProps) {
@@ -60,9 +62,9 @@ export interface TreeRowProps extends HTMLAttributes<HTMLDivElement>, TreeLinePr
 }
 
 /** Строка дерева: вкладка. Внутри раскрытой TreeGroup получает отступ и направляющую цветом группы. */
-export function TreeRow({ rowKey, lead, icon, marks, side, current, picked, ghost, className, children, ...rest }: TreeRowProps) {
+export function TreeRow({ rowKey, lead, icon, marks, side, current, picked, ghost, shown, className, children, ...rest }: TreeRowProps) {
   return (
-    <div role="treeitem" {...lineAttrs({ current, picked })} className={cx('bw-tree-row', ghost && 'bw-tree-row--ghost', className)} {...rest}>
+    <div role="treeitem" {...lineAttrs({ current, picked })} className={cx('bw-tree-row', ghost && 'bw-tree-row--ghost', shown && 'bw-tree-row--shown', className)} {...rest}>
       <Lead rowKey={rowKey} lead={lead} />
       {icon && <span className="bw-tree-row__icon">{icon}</span>}
       <span className="bw-tree-row__label">{children}</span>
@@ -99,13 +101,13 @@ export interface TreeGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
 
 /** Группа вкладок: шапка с пилюлей (шеврон, имя, счётчик) и, если раскрыта, вкладки под ней с направляющей.
  *  Шапка — такая же строка, как вкладка: метка, значки (marks), кнопки (side), состояния current / picked / ghost. */
-export function TreeGroup({ name, count, color, textColor, expanded = false, rowKey, lead, marks, side, current, picked, ghost, onHeadClick, onPillClick, headProps, rename, dropTarget, className, style, children, ...rest }: TreeGroupProps) {
+export function TreeGroup({ name, count, color, textColor, expanded = false, rowKey, lead, marks, side, current, picked, ghost, shown, onHeadClick, onPillClick, headProps, rename, dropTarget, className, style, children, ...rest }: TreeGroupProps) {
   const s = { ...style, '--bw-tree-group-base': color, ...(textColor ? { '--bw-tree-group-ink': textColor } : {}) } as CSSProperties
   const pillClick = onPillClick && ((e: MouseEvent<HTMLSpanElement>) => { e.stopPropagation(); onPillClick(e) })
   return (
     <div className={cx('bw-tree-group', className)} style={s} {...rest}>
       <div role="treeitem" aria-expanded={expanded} {...lineAttrs({ current, picked })} onClick={onHeadClick} {...headProps}
-        className={cx('bw-tree-row', 'bw-tree-group__head', dropTarget && 'bw-tree-group__head--drop', ghost && 'bw-tree-row--ghost', headProps?.className)}>
+        className={cx('bw-tree-row', 'bw-tree-group__head', dropTarget && 'bw-tree-group__head--drop', ghost && 'bw-tree-row--ghost', shown && 'bw-tree-row--shown', headProps?.className)}>
         <Lead rowKey={rowKey} lead={lead} />
         <span className={cx('bw-tree-group__pill', pillClick && 'bw-tree-group__pill--toggle')} onClick={pillClick}>
           {expanded ? CHEVRON_DOWN : CHEVRON_RIGHT}
