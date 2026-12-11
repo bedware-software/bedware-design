@@ -47,6 +47,9 @@ test('не усы: прямая полоса, острые углы, обвод�
   assert.deepEqual(hits('.a { border-radius: 8px; }\n.b { border-left: 3px solid red; }'), []) // разные элементы
   assert.deepEqual(hits('.a--x { border-radius: 8px; }\n.a--y { border-left: 3px solid red; }'), [])
   assert.deepEqual(hits('.u { border-left: 1px solid red; border-right: 1px solid red; border-bottom: 1px solid red; border-radius: 0 0 8px 8px; }'), []) // «П» без верха
+  // край возвращает ту же рамку (Поляна, .pl-write__card): целая рамка, не полоса
+  assert.deepEqual(hits('.w { border: 1px solid gray; border-bottom: 0; border-radius: 8px 8px 0 0; }\n@media (min-width: 761px) { .w { border-bottom: 1px solid gray; border-radius: 8px; } }'), [])
+  assert.deepEqual(hits('.w { border: 1px solid gray; border-radius: 8px; }\n.w.on { border-bottom: 1px solid red; }'), ['.w.on bottom'])
   assert.deepEqual(hits('.a > span { border-radius: 8px; }\n.b > span { box-shadow: inset 0 -2px 0 red; }'), []) // разные родители
 })
 

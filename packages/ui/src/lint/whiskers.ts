@@ -390,6 +390,14 @@ export function findWhiskersInRules(rules: CssRule[], vars = collectVars(rules))
   for (const stripe of entries) {
     const edges = sideEdges(stripe.rule.decls)
     for (const [side, edge] of edges) {
+      // край возвращает ту же рамку, что у всего элемента (`border: 1px solid X` в общем правиле,
+      // `border-bottom: 1px solid X` в уточнении), — это целая рамка, а не полоса
+      const m = /^border-[a-z-]+?(?:-(width|color|style))?: (.*)$/.exec(edge)
+      if (m && entries.some((e) => {
+        if (!covers(e.key, stripe.key)) return false
+        const all = e.rule.decls.get('border' + (m[1] ? `-${m[1]}` : ''))
+        return all !== undefined && all.trim().toLowerCase() === m[2]!.trim().toLowerCase()
+      })) continue
       for (const corner of SIDE_CORNERS[side]) {
         // рамка и на соседнем крае (буква «П», уголок) — в этом углу она замкнута, хвоста нет
         if (edges.has(otherSide(corner, side))) continue
