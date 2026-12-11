@@ -148,11 +148,12 @@
 .bw-link--icon:hover > span:last-child { text-decoration-style: solid; }
 .bw-link:disabled { color: var(--bw-text-dim); text-decoration: none; cursor: not-allowed; }
 
-/* ── поле ── 36px (sm 32, lg 40); срез справа снизу; фокус — жёлтая рамка и нижняя полоса */
-.bw-field { --bw-field-fill: var(--bw-field-bg); --bw-field-frame: var(--bw-border-strong); --bw-field-bar: 0 0 0 0 transparent;
+/* ── поле ── 36px (sm 32, lg 40); срез справа снизу; фокус — жёлтая рамка и нижняя полоса.
+   clip-path срезает и рамку: диагональ среза рисует отдельный слой фона (--bw-field-diag-line) цветом рамки, чтобы рамка шла без разрыва */
+.bw-field { --bw-field-fill: var(--bw-field-bg); --bw-field-frame: var(--bw-border-strong); --bw-field-bar: 0 0 0 0 transparent; --bw-field-diag: 1px;
   --bw-field-cut: polygon(0 0, 100% 0, 100% calc(100% - var(--bw-cut)), calc(100% - var(--bw-cut)) 100%, 0 100%);
   display: block; width: 100%; height: var(--bw-control-md); padding: 0 var(--bw-space-3); font: 400 14px/20px var(--bw-font-sans); color: var(--bw-text);
-  background: var(--bw-field-fill); border: 1px solid var(--bw-field-frame); border-radius: var(--bw-radius-plate); outline: none; box-shadow: var(--bw-field-bar);
+  background: linear-gradient(to top left, transparent 50%, var(--bw-field-frame) 50%, var(--bw-field-frame) calc(50% + var(--bw-field-diag)), transparent calc(50% + var(--bw-field-diag))) right bottom / var(--bw-cut) var(--bw-cut) no-repeat border-box, var(--bw-field-fill); border: 1px solid var(--bw-field-frame); border-radius: var(--bw-radius-plate); outline: none; box-shadow: var(--bw-field-bar);
   clip-path: var(--bw-field-cut);
   transition: border-color var(--bw-duration-fast), box-shadow var(--bw-duration-base); }
 .bw-field--sm { height: var(--bw-control-sm); font-size: 13px; }
@@ -160,15 +161,15 @@
 .bw-field--mono { font-family: var(--bw-font-mono); font-size: 13px; }
 .bw-field::placeholder { color: var(--bw-text-dim); }
 .bw-field:hover { --bw-field-frame: var(--bw-border-hover); }
-.bw-field:focus, .bw-field--box:focus-within { --bw-field-frame: var(--bw-focus); --bw-field-bar: inset 0 -2px 0 var(--bw-focus); }
-.bw-field[aria-invalid="true"], .bw-field[data-invalid] { --bw-field-frame: var(--bw-error); --bw-field-bar: inset 0 -2px 0 var(--bw-error); }
+.bw-field:focus, .bw-field--box:focus-within { --bw-field-frame: var(--bw-focus); --bw-field-bar: inset 0 -2px 0 var(--bw-focus); --bw-field-diag: 2px; }
+.bw-field[aria-invalid="true"], .bw-field[data-invalid] { --bw-field-frame: var(--bw-error); --bw-field-bar: inset 0 -2px 0 var(--bw-error); --bw-field-diag: 2px; }
 .bw-field:disabled, .bw-field[data-disabled] { --bw-field-fill: var(--bw-disabled-bg); --bw-field-frame: var(--bw-border); color: var(--bw-disabled-text); cursor: not-allowed; }
 /* поле-коробка: внутри — сам input и то, что рядом с ним (значок, клавиша, счётчик).
    Заливку, рамку и срез рисует ::before, сама коробка ничего не обрезает: то, что стоит внутри, может выходить за её край (свет режима Vim) */
 .bw-field--box { display: flex; align-items: center; gap: var(--bw-space-2); min-width: 0; cursor: text;
   position: relative; isolation: isolate; background: none; border-color: transparent; box-shadow: none; clip-path: none; }
 .bw-field--box::before { content: ""; position: absolute; inset: -1px; z-index: -1; box-sizing: border-box; pointer-events: none;
-  background: var(--bw-field-fill); border: 1px solid var(--bw-field-frame); border-radius: inherit; box-shadow: var(--bw-field-bar); clip-path: var(--bw-field-cut);
+  background: linear-gradient(to top left, transparent 50%, var(--bw-field-frame) 50%, var(--bw-field-frame) calc(50% + var(--bw-field-diag)), transparent calc(50% + var(--bw-field-diag))) right bottom / var(--bw-cut) var(--bw-cut) no-repeat border-box, var(--bw-field-fill); border: 1px solid var(--bw-field-frame); border-radius: inherit; box-shadow: var(--bw-field-bar); clip-path: var(--bw-field-cut);
   transition: border-color var(--bw-duration-fast), box-shadow var(--bw-duration-base); }
 .bw-field__input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; }
 .bw-field__input::placeholder { color: var(--bw-text-dim); }
