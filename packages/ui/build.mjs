@@ -44,6 +44,17 @@ const faces = type.fonts.map((f) => {
 })
 writeFileSync(join(dist, 'fonts.css'), `/* bedware — собрано из tokens/tokens.json. Руками не править. */\n${faces.join('\n')}\n`)
 
+// Проверка «усов» для приложений: `npx bw-no-whiskers` (вход `bin` в package.json); ядро — ещё и `@bedware/ui/lint`.
+await build({
+  entryPoints: [join(pkg, 'bin/no-whiskers.mjs')],
+  outfile: join(dist, 'bin/no-whiskers.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node20',
+  logLevel: 'warning',
+})
+
 // Витрина: один файл для браузера, React внутри.
 await build({
   entryPoints: [join(pkg, 'demo/showcase.tsx')],

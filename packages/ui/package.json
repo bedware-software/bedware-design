@@ -10,11 +10,13 @@
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./vim-form": { "types": "./dist/vim-form/index.d.ts", "default": "./dist/vim-form/index.js" },
     "./vim-keys": { "types": "./dist/vim-form/keys.d.ts", "default": "./dist/vim-form/keys.js" },
+    "./lint": { "types": "./dist/lint/whiskers.d.ts", "default": "./dist/lint/whiskers.js" },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
     "./tailwind-theme.css": "./dist/tailwind-theme.css"
   },
+  "bin": { "bw-no-whiskers": "./dist/bin/no-whiskers.mjs" },
   "files": ["dist"],
   "sideEffects": ["*.css"],
   "scripts": {

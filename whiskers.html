@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Усы: запрет, проверка и что нашлось</title>
+<link rel="stylesheet" href="node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/jetbrains-mono/700.css">
+<link rel="stylesheet" href="tokens/tokens.css">
+<link rel="stylesheet" href="components/components.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bw-bg); color: var(--bw-text); font: 14px/1.5 var(--bw-font-sans); }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 150px; }
+  h1 { font: 700 24px/1.2 var(--bw-font-mono); color: var(--bw-text-strong); margin: 0 0 6px; }
+  h2 { font: 700 18px/1.2 var(--bw-font-mono); color: var(--bw-text-strong); margin: 44px 0 6px; }
+  h2 i { font-style: normal; color: var(--bw-link); margin-right: 8px; }
+  p { margin: 0 0 10px; color: var(--bw-text-muted); max-width: 860px; }
+  code { font: 12px var(--bw-font-mono); }
+  table { border-collapse: collapse; margin: 8px 0 4px; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--bw-border); }
+  th { font: 600 11px var(--bw-font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--bw-text-muted); }
+  .rule { max-width: 860px; padding: 10px 14px; background: var(--bw-surface-2); border: 1px solid var(--bw-border-strong); }
+  .rule + .rule { margin-top: 8px; }
+  .rule .cap { margin-bottom: 4px; }
+  .cap { display: block; font: 500 11px var(--bw-font-mono); color: var(--bw-text-muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px; }
+  .bad { color: var(--bw-error); } .ok { color: var(--bw-success); }
+
+  .opt { border: 1px solid var(--bw-border); margin: 14px 0; }
+  .opt > header { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; padding: 10px 14px; background: var(--bw-surface-1); border-bottom: 1px solid var(--bw-border); }
+  .opt > header b { font: 700 14px var(--bw-font-mono); color: var(--bw-text-strong); }
+  .opt > header span { font-size: 13px; color: var(--bw-text-muted); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; }
+  .duo > [data-theme] { background: var(--bw-bg); color: var(--bw-text); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  /* образцы «что запрещено»: крупно, чтобы загиб был виден */
+  .demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 10px 0; }
+  .demo > div { padding: 14px; background: var(--bw-surface-1); }
+  .card { height: 64px; padding: 10px 12px; background: var(--bw-surface-3); font-size: 12px; color: var(--bw-text-muted); }
+  .card.w1 { border-radius: 10px; border-left: 4px solid var(--bw-accent); }
+  .card.w2 { border-radius: 10px; box-shadow: inset 4px 0 0 var(--bw-accent); }
+  .card.s1 { border-radius: 0 10px 10px 0; border-left: 4px solid var(--bw-accent); }
+  .card.s2 { border-radius: 10px; background: color-mix(in srgb, var(--bw-plate) 20%, var(--bw-surface-2)); color: var(--bw-text); }
+
+  /* ── 1. ChoiceCards ── */
+  .cc-b .bw-choice[aria-checked="true"]::before { top: var(--bw-radius-lg); bottom: var(--bw-radius-lg); left: -1px; border-radius: 0; }
+  .cc-a .bw-choice[aria-checked="true"] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .cc-a .bw-choice[aria-checked="true"]::before { border-radius: 0; }
+  .zoom { transform: scale(2); transform-origin: 0 0; width: 50%; height: 120px; }
+
+  /* ── 2. Notice ── */
+  .nt-b .bw-notice { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
+  .opt[data-q] > header { cursor: pointer; }
+  .opt[data-q] > header .pick { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--bw-font-sans); color: var(--bw-text); cursor: pointer; }
+  .opt[data-q]:has(input:checked) { border-color: var(--bw-plate); box-shadow: 0 0 0 1px var(--bw-plate); }
+  .opt[data-q]:has(input:checked) > header b { background: var(--bw-plate); color: var(--bw-on-plate); padding: 0 6px; }
+  .note-in { width: 100%; max-width: 860px; margin-top: 6px; }
+  .answer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bw-surface-2); border-top: 1px solid var(--bw-border-strong); }
+  .answer > div { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+  .answer .bw-field { flex: 1; min-width: 0; }
+  .answer span { font: 500 11px var(--bw-font-mono); color: var(--bw-text-muted); flex: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Усы: запрет и проверка</h1>
+  <p>«Усы» — полоса или обводка с одного края, загнутая по скруглению углов: сверху и снизу у неё «усики». В Поляне за два дня — трижды (тон карточки, выделение карточек, строка окна поиска). Теперь запрет записан в дизайн-системе и держится проверкой: тесты пакета падают, если усы появятся в <code>components.css</code>, а приложения запускают у себя <code>npx bw-no-whiskers</code>.</p>
+
+  <h2><i>0</i>Что запрещено</h2>
+  <div class="demo">
+    <div><span class="cap bad">усы · рамка слева</span><div class="card w1">border-left на скруглённой карточке</div></div>
+    <div><span class="cap bad">усы · тень слева</span><div class="card w2">box-shadow: inset 4px 0 0 на скруглённой</div></div>
+    <div><span class="cap ok">можно · прямая полоса</span><div class="card s1">углы со стороны полосы острые</div></div>
+    <div><span class="cap ok">можно · заливка</span><div class="card s2">выбранное — заливкой plate 20%</div></div>
+  </div>
+
+  <h2><i>·</i>Правило: было / стало</h2>
+  <div class="rule"><span class="cap">было · AGENTS.md</span>Кругов в интерфейсе нет (решение владельца): новые элементы — с прямыми углами или срезами.</div>
+  <div class="rule"><span class="cap">стало · AGENTS.md, строкой ниже</span><b>Усов нет</b> (владелец 2026-12-11): полоса или обводка с одного края (<code>border-left</code> и любой другой один край, <code>box-shadow: inset 3px 0 0 …</code>) не идёт по скруглённым углам. Выделенное и активное — заливкой (<code>selected-bg</code>, <code>plate</code> 20%); прямая полоса у края — только если углы с её стороны острые (Notice, ChoiceCards, Nav). Проверка — <code>npm run lint:whiskers</code> здесь и <code>npx bw-no-whiskers</code> в приложениях.</div>
+
+  <h2><i>·</i>Что нашла проверка</h2>
+  <table>
+    <tr><th>Где</th><th>Что</th><th>Итог</th></tr>
+    <tr><td>дизайн-система (<code>components.css</code>, токены, библиотека, <code>ui.html</code>, <code>system.html</code>)</td><td>рамкой и тенью — ничего. Кромка пластины и нижняя полоса фокуса поля стоят на углах 2px (<code>radius-plate</code>, «почти острые») — не усы</td><td class="ok">чисто</td></tr>
+    <tr><td>дизайн-система, <code>ChoiceCards</code></td><td>полоса выбранной карточки — отдельный слой, и он <b>нарочно повторяет скругление</b> карточки (так с 0.2.2). Проверка рамок его не видит; это вопрос 1 ниже</td><td class="bad">на решение</td></tr>
+    <tr><td>дизайн-система, <code>Notice</code></td><td>прямая полоса, но карточка скруглена 6px и обрезает её концы по скруглению — вопрос 2</td><td class="bad">на решение</td></tr>
+    <tr><td>Поляна — история</td><td><code>.pl-item</code>, <code>.pl-bog</code>, <code>.pl-tile</code> (тон, до 6c5fe1d); <code>.pl-tcard.is-sel</code> (до 1c44e96); <code>.pl-pal__it.is-at</code> (до f81d207, #133) — все три случая проверка ловит</td><td class="ok">ловит</td></tr>
+    <tr><td>Поляна — сейчас</td><td><code>.pl-write__card</code> (окно записи на широком экране): черта снизу 1px у карточки со скруглением 8px — загибается по углам. Передано богатырю Поляны</td><td class="bad">1</td></tr>
+    <tr><td>Runwa, Vimperium (CSS и классы Tailwind)</td><td>—</td><td class="ok">чисто</td></tr>
+    <tr><td>страницы истории выбора</td><td><code>header.html</code> (вариант 3), <code>tree.html</code> (вариант C) — отклонённые варианты, не трогаю</td><td>—</td></tr>
+  </table>
+
+  <h2><i>1</i>ChoiceCards: полоса выбранной карточки</h2>
+  <p>Карточка скруглена 8px и содержимое не обрезает (превью может выходить за край). Слева — тёмная тема, справа — светлая; внизу каждого — левый край вдвое крупнее.</p>
+  <section class="opt" data-q="q1" data-v="A"><header><b>A</b><span>Левые углы выбранной карточки острые, полоса прямая во всю высоту — как у Notice и Nav.</span></header><div class="duo" data-mock="cc" data-v="cc-a"></div></section>
+  <section class="opt" data-q="q1" data-v="B"><header><b>B</b><span>Углы остаются скруглёнными, полоса прямая и короче: не заходит на скругления (отступ 8px сверху и снизу).</span></header><div class="duo" data-mock="cc" data-v="cc-b"></div></section>
+  <section class="opt" data-q="q1" data-v="C"><header><b>C</b><span>Как сейчас: полоса повторяет скругление карточки.</span></header><div class="duo" data-mock="cc" data-v="cc-c"></div></section>
+
+  <h2><i>2</i>Notice: концы полосы тона</h2>
+  <p>Полоса тона прямая, но уведомление скруглено 6px и обрезает её концы по скруглению.</p>
+  <section class="opt" data-q="q2" data-v="A"><header><b>A</b><span>Как сейчас: концы полосы обрезаны скруглением 6px.</span></header><div class="duo" data-mock="nt" data-v="nt-a"></div></section>
+  <section class="opt" data-q="q2" data-v="B"><header><b>B</b><span>Левые углы уведомления острые — полоса прямая до конца.</span></header><div class="duo" data-mock="nt" data-v="nt-b"></div></section>
+
+  <h2><i>3</i>Замечания</h2>
+  <p>Формулировка правила, что-то ещё — сюда, попадёт в ответ.</p>
+  <textarea class="bw-field note-in" id="note" rows="3" style="height:auto;padding:8px 10px" placeholder="Необязательно"></textarea>
+</main>
+
+<div class="answer"><div>
+  <span id="left"></span>
+  <input class="bw-field bw-field--sm bw-field--mono" id="out" readonly>
+  <button class="bw-btn bw-btn--primary" id="copy">Скопировать</button>
+</div></div>
+
+<script>
+  const choice = (t, d, on) => `<button type="button" role="radio" aria-checked="${on}" class="bw-choice"><span class="bw-choice__title">${t}</span>${d}</button>`;
+  const cards = `<div class="bw-choices" role="radiogroup">${choice('Плотно', 'Строки 24px', false)}${choice('Обычно', 'Строки 32px', true)}${choice('Просторно', 'Строки 40px', false)}</div>`;
+  const notices = `<div class="bw-notice bw-notice--warning"><div class="bw-notice__body"><span class="bw-notice__title">Сочетание занято</span>Ctrl+K уже открывает палитру команд.</div></div>
+    <div class="bw-notice"><div class="bw-notice__body"><span class="bw-notice__title">Не удалось сохранить</span>Папка профиля только для чтения.</div></div>`;
+  const MOCK = {
+    cc: (v) => `<div class="${v}">${cards}</div><div class="${v} zoom">${choice('Обычно', 'Строки 32px', true)}</div>`,
+    nt: (v) => `<div class="${v}" style="display:flex;flex-direction:column;gap:10px">${notices}</div><div class="${v} zoom"><div class="bw-notice bw-notice--warning"><div class="bw-notice__body"><span class="bw-notice__title">Сочетание занято</span>Ctrl+K</div></div></div>`,
+  };
+  for (const el of document.querySelectorAll('[data-mock]')) {
+    const html = MOCK[el.dataset.mock](el.dataset.v);
+    el.innerHTML = `<div data-theme="dark">${html}</div><div data-theme="light">${html}</div>`;
+  }
+
+  const Q = { q1: 'ChoiceCards', q2: 'Notice' };
+  for (const s of document.querySelectorAll('.opt[data-q]')) {
+    const l = document.createElement('label');
+    l.className = 'pick';
+    l.innerHTML = `<input type="radio" name="${s.dataset.q}" value="${s.dataset.v}">Выбрать`;
+    const head = s.querySelector('header');
+    head.append(l);
+    head.addEventListener('click', (e) => { if (!e.target.closest('label')) { l.firstChild.checked = true; refresh(); } });
+  }
+  const out = document.getElementById('out'), note = document.getElementById('note');
+  function refresh() {
+    let missing = 0;
+    const parts = Object.entries(Q).map(([q, name]) => {
+      const c = document.querySelector(`input[name=${q}]:checked`);
+      if (!c) missing++;
+      return `${name} — ${c ? c.value : 'не выбрано'}`;
+    });
+    if (note.value.trim()) parts.push('замечания: ' + note.value.trim().replace(/\s+/g, ' '));
+    out.value = 'Усы: правило и проверка — как на странице; ' + parts.join('; ');
+    document.getElementById('left').textContent = missing ? `осталось выбрать: ${missing}` : 'всё выбрано';
+  }
+  document.addEventListener('change', refresh); note.addEventListener('input', refresh); refresh();
+  document.getElementById('copy').onclick = (e) => {
+    out.select(); navigator.clipboard?.writeText(out.value);
+    e.currentTarget.textContent = 'Скопировано'; setTimeout(() => { e.target.textContent = 'Скопировать'; }, 1500);
+  };
+</script>
+</body>
+</html>

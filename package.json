@@ -16,7 +16,8 @@
     "ui:release": "node tools/release-ui.mjs",
     "library": "npm run ui && node tools/build-library.mjs",
     "library:check": "tsc -p library/tsconfig.json && node tools/build-library.mjs --check",
-    "library:serve": "npm run library && node tools/serve.mjs site 4174"
+    "library:serve": "npm run library && node tools/serve.mjs site 4174",
+    "lint:whiskers": "npm run ui && node packages/ui/dist/bin/no-whiskers.mjs components tokens library ui.html system.html"
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.0",
