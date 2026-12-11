@@ -286,7 +286,7 @@ React: \`<Checkbox checked onChange label="…" description="…">\`.
 ## Подписи
 - \`<Label description>\` — подпись 12px/500 над любым элементом управления; с \`description\` под ней пояснение 12px \`text-muted\`. У \`Field\` то же делают свойства \`label\` и \`description\`.
 - \`<HelpText>\` — строка под формой целиком: подсказка \`text-muted\`, с \`error\` — красная. Ошибка одного поля — \`<Field error>\`.`,
-  ChoiceCards: `Один выбор из нескольких карточек с заголовком и описанием; выбранная — фон \`surface-3\` и пластина-полоса \`plate\` слева, как у выбранной строки панели.
+  ChoiceCards: `Один выбор из нескольких карточек с заголовком и описанием; выбранная — фон \`surface-3\` и прямая полоса \`accent\` 4px слева внутри рамки: её концы обрезает скругление карточки, по скруглению она не загибается (усов нет).
 React: \`<ChoiceCards label value options onChange>\`; вариант — \`{ value, title, description, preview, disabled }\`.
 
 - Это \`radiogroup\`: стрелки переводят выбор, Tab входит в группу один раз.

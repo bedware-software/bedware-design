@@ -319,12 +319,13 @@
 .bw-choice__preview { display: block; margin-bottom: var(--space-2); }
 .bw-choice:hover { border-color: var(--border-hover); }
 .bw-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.bw-choice[aria-checked="true"] { background: var(--surface-3); }
-/* карточка содержимое не обрезает (превью может светиться за край): полоса сама повторяет скругление */
-.bw-choice[aria-checked="true"]::before { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 4px; border-radius: var(--radius-lg) 0 0 var(--radius-lg); background: var(--accent); }
+/* выбранная: прямая полоса слева внутри рамки — частью фона, поэтому её концы обрезает скругление самой карточки, как у Notice,
+   а не загибает по нему и не выводит за рамку (усы запрещены, владелец 2026-12-11). Содержимое карточка не обрезает: превью может светиться за край */
+.bw-choice[aria-checked="true"] { background: linear-gradient(90deg, var(--accent) 0 4px, transparent 4px) padding-box, var(--surface-3) padding-box; }
 .bw-choice__icon { display: inline-flex; vertical-align: -2px; margin-right: var(--space-1-5); }
 .bw-choice:disabled { cursor: not-allowed; color: var(--text-dim); border-color: var(--border); background: var(--disabled-bg); }
 .bw-choice:disabled .bw-choice__title { color: var(--disabled-text); }
+.bw-choice[aria-checked="true"]:disabled { background: linear-gradient(90deg, var(--accent) 0 4px, transparent 4px) padding-box, var(--disabled-bg) padding-box; }
 
 /* ── боковая навигация настроек ── пункт 32px; выбранный — полоса слева, как в меню */
 .bw-nav { display: flex; flex-direction: column; }

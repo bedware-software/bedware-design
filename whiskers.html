@@ -49,7 +49,9 @@
   .cc-b .bw-choice[aria-checked="true"]::before { top: var(--bw-radius-lg); bottom: var(--bw-radius-lg); left: -1px; border-radius: 0; }
   .cc-a .bw-choice[aria-checked="true"] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
   .cc-a .bw-choice[aria-checked="true"]::before { border-radius: 0; }
-  .zoom { transform: scale(2); transform-origin: 0 0; width: 50%; height: 120px; }
+  /* крупный план: увеличенный образец остаётся в своей рамке и не наезжает на шапки ниже (из-за этого выбор не нажимался) */
+  .zoom-box { height: 150px; overflow: hidden; }
+  .zoom { transform: scale(2); transform-origin: 0 0; width: 50%; }
 
   /* ── 2. Notice ── */
   .nt-b .bw-notice { border-top-left-radius: 0; border-bottom-left-radius: 0; }
@@ -70,11 +72,13 @@
   <h1>Усы: запрет и проверка</h1>
   <p>«Усы» — полоса или обводка с одного края, загнутая по скруглению углов: сверху и снизу у неё «усики». В Поляне за два дня — трижды (тон карточки, выделение карточек, строка окна поиска). Теперь запрет записан в дизайн-системе и держится проверкой: тесты пакета падают, если усы появятся в <code>components.css</code>, а приложения запускают у себя <code>npx bw-no-whiskers</code>.</p>
 
+  <p><b>Решено 2026-12-11:</b> правило и проверка — как на странице; ChoiceCards — C с поправкой (карточка скруглённая, полоса прямая и внутри рамки, концы обрезает скругление — как у Notice; вылезание за рамку было багом и исправлено), Notice — A. Образцы ниже уже показывают исправленный ChoiceCards.</p>
+
   <h2><i>0</i>Что запрещено</h2>
   <div class="demo">
     <div><span class="cap bad">усы · рамка слева</span><div class="card w1">border-left на скруглённой карточке</div></div>
     <div><span class="cap bad">усы · тень слева</span><div class="card w2">box-shadow: inset 4px 0 0 на скруглённой</div></div>
-    <div><span class="cap ok">можно · прямая полоса</span><div class="card s1">углы со стороны полосы острые</div></div>
+    <div><span class="cap ok">можно · прямая полоса</span><div class="card s1">углы со стороны полосы острые (или полоса внутри, концы обрезаны)</div></div>
     <div><span class="cap ok">можно · заливка</span><div class="card s2">выбранное — заливкой plate 20%</div></div>
   </div>
 
@@ -86,8 +90,8 @@
   <table>
     <tr><th>Где</th><th>Что</th><th>Итог</th></tr>
     <tr><td>дизайн-система (<code>components.css</code>, токены, библиотека, <code>ui.html</code>, <code>system.html</code>)</td><td>рамкой и тенью — ничего. Кромка пластины и нижняя полоса фокуса поля стоят на углах 2px (<code>radius-plate</code>, «почти острые») — не усы</td><td class="ok">чисто</td></tr>
-    <tr><td>дизайн-система, <code>ChoiceCards</code></td><td>полоса выбранной карточки — отдельный слой, и он <b>нарочно повторяет скругление</b> карточки (так с 0.2.2). Проверка рамок его не видит; это вопрос 1 ниже</td><td class="bad">на решение</td></tr>
-    <tr><td>дизайн-система, <code>Notice</code></td><td>прямая полоса, но карточка скруглена 6px и обрезает её концы по скруглению — вопрос 2</td><td class="bad">на решение</td></tr>
+    <tr><td>дизайн-система, <code>ChoiceCards</code></td><td>полоса выбранной карточки — отдельный слой, и он <b>нарочно повторяет скругление</b> карточки (так с 0.2.2). Проверка рамок его не видит. Решено: полоса внутри рамки, концы обрезает скругление</td><td class="ok">исправлено</td></tr>
+    <tr><td>дизайн-система, <code>Notice</code></td><td>прямая полоса, но карточка скруглена 6px и обрезает её концы по скруглению. Решено: оставить</td><td class="ok">так и есть</td></tr>
     <tr><td>Поляна — история</td><td><code>.pl-item</code>, <code>.pl-bog</code>, <code>.pl-tile</code> (тон, до 6c5fe1d); <code>.pl-tcard.is-sel</code> (до 1c44e96); <code>.pl-pal__it.is-at</code> (до f81d207, #133) — все три случая проверка ловит</td><td class="ok">ловит</td></tr>
     <tr><td>Поляна — сейчас</td><td><code>.pl-write__card</code> сначала нашлась ложно: край возвращал ту же рамку, что у всей карточки. Проверку поправил, такое она больше не считает усами; Поляна заодно переписала правило целой рамкой (c4f6f56)</td><td class="ok">чисто</td></tr>
     <tr><td>Runwa, Vimperium (CSS и классы Tailwind)</td><td>—</td><td class="ok">чисто</td></tr>
@@ -98,7 +102,7 @@
   <p>Карточка скруглена 8px и содержимое не обрезает (превью может выходить за край). Слева — тёмная тема, справа — светлая; внизу каждого — левый край вдвое крупнее.</p>
   <section class="opt" data-q="q1" data-v="A"><header><b>A</b><span>Левые углы выбранной карточки острые, полоса прямая во всю высоту — как у Notice и Nav.</span></header><div class="duo" data-mock="cc" data-v="cc-a"></div></section>
   <section class="opt" data-q="q1" data-v="B"><header><b>B</b><span>Углы остаются скруглёнными, полоса прямая и короче: не заходит на скругления (отступ 8px сверху и снизу).</span></header><div class="duo" data-mock="cc" data-v="cc-b"></div></section>
-  <section class="opt" data-q="q1" data-v="C"><header><b>C</b><span>Как сейчас: полоса повторяет скругление карточки.</span></header><div class="duo" data-mock="cc" data-v="cc-c"></div></section>
+  <section class="opt" data-q="q1" data-v="C"><header><b>C</b><span>Выбрано с поправкой: карточка скруглённая, полоса прямая внутри рамки. Было — слой поверх рамки вылезал за карточку (баг), исправлено.</span></header><div class="duo" data-mock="cc" data-v="cc-c"></div></section>
 
   <h2><i>2</i>Notice: концы полосы тона</h2>
   <p>Полоса тона прямая, но уведомление скруглено 6px и обрезает её концы по скруглению.</p>
@@ -122,8 +126,8 @@
   const notices = `<div class="bw-notice bw-notice--warning"><div class="bw-notice__body"><span class="bw-notice__title">Сочетание занято</span>Ctrl+K уже открывает палитру команд.</div></div>
     <div class="bw-notice"><div class="bw-notice__body"><span class="bw-notice__title">Не удалось сохранить</span>Папка профиля только для чтения.</div></div>`;
   const MOCK = {
-    cc: (v) => `<div class="${v}">${cards}</div><div class="${v} zoom">${choice('Обычно', 'Строки 32px', true)}</div>`,
-    nt: (v) => `<div class="${v}" style="display:flex;flex-direction:column;gap:10px">${notices}</div><div class="${v} zoom"><div class="bw-notice bw-notice--warning"><div class="bw-notice__body"><span class="bw-notice__title">Сочетание занято</span>Ctrl+K</div></div></div>`,
+    cc: (v) => `<div class="${v}">${cards}</div><div class="zoom-box"><div class="${v} zoom">${choice('Обычно', 'Строки 32px', true)}</div></div>`,
+    nt: (v) => `<div class="${v}" style="display:flex;flex-direction:column;gap:10px">${notices}</div><div class="zoom-box"><div class="${v} zoom"><div class="bw-notice bw-notice--warning"><div class="bw-notice__body"><span class="bw-notice__title">Сочетание занято</span>Ctrl+K</div></div></div></div>`,
   };
   for (const el of document.querySelectorAll('[data-mock]')) {
     const html = MOCK[el.dataset.mock](el.dataset.v);
@@ -139,6 +143,7 @@
     head.append(l);
     head.addEventListener('click', (e) => { if (!e.target.closest('label')) { l.firstChild.checked = true; refresh(); } });
   }
+  for (const [q, v] of Object.entries({ q1: 'C', q2: 'A' })) { const r = document.querySelector(`input[name=${q}][value=${v}]`); if (r) r.checked = true; }
   const out = document.getElementById('out'), note = document.getElementById('note');
   function refresh() {
     let missing = 0;
