@@ -373,6 +373,60 @@
 .bw-listrow--two .bw-listrow__side { opacity: 0; transition: opacity 150ms; }
 .bw-listrow--two:is(:hover, [aria-selected="true"], :focus-within) .bw-listrow__side { opacity: 1; }
 
+/* ── дерево сайдбара и Bookshelf (tree.html, 2026-12-11): вкладки, группы, место при перетаскивании, строка «новая» ──
+   --tree-gutter — ширина колонки меток слева (Vimperium: 33px); метка строки (RowKey) стоит в ней. Без колонки — 0.
+   Цвет группы — данные приложения (палитра как есть): --tree-group-base, текст на нём — --tree-group-ink.
+   В светлой теме пакет сам делает его светлее и сочнее, текст на пилюле белый (как в Vimperium). */
+.bw-tree { --tree-gutter: 0px; --tree-h: 32px; --tree-guide: calc(var(--tree-gutter) + 16px); display: flex; flex-direction: column; font: 400 12px/16px var(--font-sans); user-select: none; }
+.bw-tree--lg { --tree-h: 40px; font-size: 13px; line-height: 18px; }
+.bw-tree-row { position: relative; display: flex; align-items: center; gap: 6px; height: var(--tree-h); padding: 0 8px 0 calc(var(--tree-gutter) + 8px); color: var(--text-muted); cursor: pointer; outline: none; }
+.bw-tree-row:hover { background-color: var(--surface-3); color: var(--text); }
+.bw-tree-row:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.bw-tree-row > .bw-rowkey { position: absolute; left: calc((var(--tree-gutter) - 20px) / 2); top: 50%; translate: 0 -50%; width: 20px; padding: 0; }
+.bw-tree-row__icon { display: inline-flex; flex: none; width: 16px; height: 16px; align-items: center; justify-content: center; }
+.bw-tree-row__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-tree-row__side { display: inline-flex; flex: none; align-items: center; gap: 2px; opacity: 0; transition: opacity 150ms; }
+.bw-tree-row:is(:hover, :focus-within) .bw-tree-row__side { opacity: 1; }
+/* текущая — как выбранная строка списка; выделенные (несколько, Ctrl+щелчок) — пластина 20%; тащат — бледная */
+.bw-tree-row[aria-current="true"] { background-color: var(--selected-bg); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+.bw-tree-row[aria-current="true"] > .bw-rowkey { border-color: var(--accent); }
+.bw-tree-row[aria-selected="true"] { background-color: color-mix(in srgb, var(--plate) 20%, transparent); color: var(--text); }
+.bw-tree-row--ghost { opacity: .3; }
+
+/* группа: шапка с пилюлей (шеврон, имя, счётчик внутри — вариант B), под раскрытой — направляющая 2px цветом группы (A) */
+.bw-tree-group { --tree-group: var(--tree-group-base, var(--text-muted)); --tree-group-text: var(--tree-group-ink, #1a1a1a); position: relative; display: flex; flex-direction: column; }
+[data-theme="light"] .bw-tree-group { --tree-group: oklch(from var(--tree-group-base, #9c9c9c) calc(l + 0.10) calc(c * 1.45) h); --tree-group-text: var(--tree-group-ink, #fff); }
+@media (prefers-color-scheme: light) { [data-theme="system"] .bw-tree-group { --tree-group: oklch(from var(--tree-group-base, #9c9c9c) calc(l + 0.10) calc(c * 1.45) h); --tree-group-text: var(--tree-group-ink, #fff); } }
+.bw-tree-group__pill { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; padding: 3px 12px 3px 2px; border-radius: 6px; background: var(--tree-group); color: var(--tree-group-text); font: 500 12px/16px var(--font-sans); overflow: hidden; }
+.bw-tree--lg .bw-tree-group__pill { padding: 4px 14px 4px 3px; font-size: 13px; line-height: 18px; }
+.bw-tree-group__pill > svg { flex: none; }
+.bw-tree-group__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-tree-group__count { flex: none; padding: 1px 4px; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); font: 600 10px/12px var(--font-sans); font-variant-numeric: tabular-nums; }
+/* переименование — прямо в пилюле, без рамки (A) */
+.bw-tree-group__input { field-sizing: content; min-width: 4ch; max-width: 100%; padding: 0; border: 0; outline: none; background: none; font: inherit; color: inherit; caret-color: currentColor; }
+.bw-tree-group__input::selection { background: color-mix(in srgb, currentColor 28%, transparent); }
+.bw-tree-group__head[aria-expanded="true"]::after { content: ''; position: absolute; left: var(--tree-guide); top: calc(50% + 8px); bottom: 0; width: 2px; background: var(--tree-group); pointer-events: none; }
+.bw-tree-group__kids { display: flex; flex-direction: column; }
+.bw-tree-group__kids > .bw-tree-row { padding-left: calc(var(--tree-gutter) + 26px); }
+.bw-tree-group__kids > .bw-tree-row::before { content: ''; position: absolute; left: var(--tree-guide); top: 0; bottom: 0; width: 2px; background: var(--tree-group); pointer-events: none; }
+/* группа-цель при перетаскивании — пластина 30% и рамка accent 40% (A) */
+.bw-tree-group__head--drop { background-color: color-mix(in srgb, var(--plate) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* место, куда встанет при перетаскивании: черта 3px accent между строками (A) */
+.bw-tree-drop { position: relative; height: 0; z-index: 2; pointer-events: none; }
+.bw-tree-drop::before { content: ''; position: absolute; left: calc(var(--tree-gutter) + 4px); right: 4px; top: -1.5px; height: 3px; background: var(--accent); }
+.bw-tree-group__kids > .bw-tree-drop::before { left: calc(var(--tree-guide) - 1px); }
+
+/* строка «новая» (New Tab): голая кнопка — под курсором пластина со срезами и клавиши (C) */
+.bw-tree-new { --tn-cut: 6px; isolation: isolate; width: 100%; border: 0; background: none; font: inherit; text-align: left; }
+.bw-tree-new::before { content: ''; position: absolute; z-index: -1; inset: 2px 4px 2px calc(var(--tree-gutter) + 4px); clip-path: polygon(var(--tn-cut) 0, 100% 0, 100% calc(100% - var(--tn-cut)), calc(100% - var(--tn-cut)) 100%, 0 100%, 0 var(--tn-cut)); transition: background-color 150ms; }
+.bw-tree-new__keys { display: inline-flex; flex: none; gap: 2px; opacity: 0; transition: opacity 150ms; }
+.bw-tree-new:is(:hover, :focus-visible) { background-color: transparent; color: var(--on-plate); box-shadow: none; }
+.bw-tree-new:is(:hover, :focus-visible)::before { background: var(--plate); box-shadow: inset 0 -2px 0 var(--plate-edge); }
+.bw-tree-new:active::before { background: var(--plate-pressed); }
+.bw-tree-new:is(:hover, :focus-visible) .bw-tree-new__keys { opacity: 1; }
+.bw-tree-new:is(:hover, :focus-visible) .bw-kbd { border-color: color-mix(in srgb, currentColor 30%, transparent); background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
+
 /* ── заголовок строки, который открывает то, что назван ── не ссылка: цвет текста; под курсором подчёркивание 2px цветом accent (раунд D, вариант B).
    Выключенный (открыть пока нечего) — text-muted без подчёркивания; --gone — объекта больше нет: зачёркнут. */
 .bw-rowtitle { display: inline-flex; min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; outline: none; cursor: pointer; text-align: left; font: 500 14px/20px var(--font-sans); color: var(--text); }

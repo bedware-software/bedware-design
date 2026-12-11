@@ -8,7 +8,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import {
   Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HintButton, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
   ListRow, Menu, MenuHeader, UrlLine, Chips, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, RowTitle, SectionTitle, Segmented, Select, SelectList,
-  Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip,
+  Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip, TreeDrop, TreeGroup, TreeList, TreeNewRow, TreeRow,
 } from '../src'
 import { VimFormContext, VimFormHintBar, VimModeLabel, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
 
@@ -364,6 +364,67 @@ const menuSamples: Sample[] = [
       <MenuSeparator />
       <MenuItem icon={icons.plus()} keys={['n']} accent>Новый профиль…</MenuItem>
     </Menu>
+  )),
+]
+
+// ——— Дерево сайдбара ———
+
+/** Фавиконка вкладки для образцов: буква на цветном квадрате. */
+const fav = (bg: string, letter: string) => <span style={{ width: 16, height: 16, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 3, background: bg, color: '#fff', font: '700 9px/1 var(--bw-font-sans)' }}>{letter}</span>
+const sidebarBox: CSSProperties = { width: 270, paddingBottom: 2, background: 'var(--bw-surface-1)', border: '1px solid var(--bw-border)', backgroundImage: 'linear-gradient(var(--bw-border), var(--bw-border))', backgroundSize: '1px 100%', backgroundPosition: '32px 0', backgroundRepeat: 'no-repeat' }
+const closeTab = <IconButton size={24} label="Закрыть вкладку">{icons.x(12)}</IconButton>
+
+const treeSamples: Sample[] = [
+  bare('sidebar', 'Сайдбар: вкладки и группы', '<TreeList gutter> · <TreeGroup name count color expanded> · <TreeRow rowKey icon current side> · <TreeNewRow keys>', () => {
+    const [open, setOpen] = useState(true)
+    const [cur, setCur] = useState('d')
+    const [picked, setPicked] = useState<string[]>([])
+    const tab = (k: string, bg: string, l: string, title: string) => (
+      <TreeRow key={k} rowKey={k} icon={fav(bg, l)} side={closeTab} current={cur === k} picked={picked.includes(k)}
+        onClick={(e) => { if (e.ctrlKey || e.metaKey) setPicked((p) => p.includes(k) ? p.filter((x) => x !== k) : [...p, k]); else { setCur(k); setPicked([]) } }}>{title}</TreeRow>
+    )
+    return (
+      <TreeList gutter={33} aria-label="Вкладки" style={sidebarBox}>
+        {tab('a', '#0b57d0', 'M', 'Inbox — mail')}
+        <TreeGroup name="Работа" count={3} color={'#5681B8'} expanded={open} rowKey="s" onHeadClick={() => setOpen(!open)}>
+          {tab('d', '#24292f', 'G', 'bedware-design — GitHub')}
+          {tab('f', '#6b4fbb', 'C', 'Coolify')}
+          {tab('g', '#2f9e44', 'K', 'Kuma — status')}
+        </TreeGroup>
+        <TreeGroup name="Чтение" count={4} color={'#7FB87F'} rowKey="h" />
+        {tab('j', '#c4302b', 'Y', 'YouTube')}
+        <TreeNewRow icon={icons.plus(14)} keys={['Ctrl', 'T']}>New Tab</TreeNewRow>
+      </TreeList>
+    )
+  }),
+  bare('drag', 'Перетаскивание и переименование', '<TreeRow ghost> · <TreeDrop> · <TreeGroup dropTarget> · <TreeGroup rename>', () => {
+    const [name, setName] = useState('Работа')
+    return (
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <TreeList gutter={33} aria-label="Перетаскивание" style={sidebarBox}>
+          <TreeGroup name="Работа" count={3} color={'#5681B8'} expanded rowKey="s">
+            <TreeRow rowKey="d" icon={fav('#24292f', 'G')} current>bedware-design — GitHub</TreeRow>
+            <TreeRow rowKey="f" icon={fav('#6b4fbb', 'C')} ghost>Coolify</TreeRow>
+            <TreeDrop />
+            <TreeRow rowKey="g" icon={fav('#2f9e44', 'K')}>Kuma — status</TreeRow>
+          </TreeGroup>
+          <TreeGroup name="Чтение" count={4} color={'#7FB87F'} rowKey="h" dropTarget />
+        </TreeList>
+        <TreeList gutter={33} aria-label="Переименование" style={sidebarBox}>
+          <TreeGroup name={name} count={3} color={'#5681B8'} rowKey="s" rename={{ value: name, onChange: (e) => setName(e.target.value), onFocus: (e) => e.target.select() }} />
+          <TreeGroup name="Чтение" count={4} color={'#7FB87F'} rowKey="h" />
+        </TreeList>
+      </div>
+    )
+  }),
+  bare('bookshelf', 'Bookshelf: крупнее, без колонки меток', '<TreeList size="lg">', () => (
+    <TreeList size="lg" aria-label="Bookshelf" style={{ width: 360, border: '1px solid var(--bw-border)', background: 'var(--bw-surface-1)' }}>
+      <TreeGroup name="Рецепты" count={2} color={'#D08866'} expanded>
+        <TreeRow icon={fav('#e8590c', 'B')}>Борщ — классический</TreeRow>
+        <TreeRow icon={fav('#e8590c', 'P')}>Пельмени</TreeRow>
+      </TreeGroup>
+      <TreeGroup name="Статьи" count={12} color={'#8E81C9'} />
+    </TreeList>
   )),
 ]
 
@@ -825,6 +886,7 @@ export const stories: Story[] = [
   { name: 'Toast', title: 'Всплывающее уведомление', group: 'Контейнеры', tab: 'messages', height: 420, subtitle: 'Четыре вида: пластина, полоса, ярлык, черта; запись, ожидание, успех, ошибка', covers: ['Toast'], wrap: (c) => <div style={{ display: 'grid', gap: 18 }}>{c}</div>, samples: toastSamples },
   { name: 'FormDialog', title: 'Диалог с формой', group: 'Контейнеры', tab: 'messages', height: 330, subtitle: 'Шапка с плашкой, поля, кнопки, полоса подсказок', covers: ['FormDialog'], wrap: topLine, samples: formDialogSamples },
   { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', tab: 'panels', height: 560, subtitle: 'Строка 32px со значком и пояснением; строка в две строки с плиткой; заголовок, который открывает; ярлык группы', covers: ['ListRow', 'GroupTitle', 'RowTitle'], samples: listRowSamples },
+  { name: 'Tree', title: 'Дерево сайдбара', group: 'Контейнеры', tab: 'panels', height: 520, subtitle: 'Вкладки и группы: пилюля со счётчиком, направляющая, текущая и выделенные, перетаскивание, переименование, строка New Tab', covers: ['TreeList', 'TreeRow', 'TreeGroup', 'TreeDrop', 'TreeNewRow'], samples: treeSamples },
   { name: 'Tooltip', title: 'Подсказка при наведении', group: 'Метки', tab: 'marks', height: 180, subtitle: 'Маленькая пластина, с клавишей и без', covers: ['Tooltip', 'Tip'], samples: tooltipSamples },
   { name: 'ConfirmDialog', title: 'Диалог подтверждения', group: 'Контейнеры', tab: 'messages', height: 410, subtitle: 'Сообщение 14px, кнопки, полоса подсказок', covers: ['ConfirmDialog'], wrap: topLine, samples: confirmSamples },
   { name: 'PaletteRows', title: 'Строки палитры', group: 'Контейнеры', tab: 'panels', height: 330, subtitle: 'Высокая со значком и плотная с клавишей', covers: ['ResultRow', 'CommandRow', 'RowKey'], wrap: topLine, samples: paletteSamples },

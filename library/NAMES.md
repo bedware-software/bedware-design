@@ -299,6 +299,14 @@
 | Строка в две строки | `<ListRow icon subtitle expanded side selected>` | `#ListRow.two` |
 | Заголовок строки, который открывает | `<RowTitle> · <RowTitle disabled> · <RowTitle gone>` | `#ListRow.title` |
 
+### Дерево сайдбара — `#Tree`
+
+| Имя | Код | Якорь |
+| --- | --- | --- |
+| Сайдбар: вкладки и группы | `<TreeList gutter> · <TreeGroup name count color expanded> · <TreeRow rowKey icon current side> · <TreeNewRow keys>` | `#Tree.sidebar` |
+| Перетаскивание и переименование | `<TreeRow ghost> · <TreeDrop> · <TreeGroup dropTarget> · <TreeGroup rename>` | `#Tree.drag` |
+| Bookshelf: крупнее, без колонки меток | `<TreeList size="lg">` | `#Tree.bookshelf` |
+
 ### Строки палитры — `#PaletteRows`
 
 | Имя | Код | Якорь |
