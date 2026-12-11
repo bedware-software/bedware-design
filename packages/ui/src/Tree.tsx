@@ -1,46 +1,72 @@
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { Kbd } from './Kbd'
 import { RowKey } from './PaletteRows'
 import { cx } from './util'
 
 export interface TreeListProps extends HTMLAttributes<HTMLDivElement> {
-  /** Ширина колонки меток слева в px (Vimperium: 33). В ней стоят метки строк (rowKey). По умолчанию колонки нет. */
+  /** Ширина колонки меток слева в px (Vimperium: 33, в плотном — 29). В ней стоят метки строк (rowKey, lead). По умолчанию колонки нет. */
   gutter?: number
   /** lg — крупнее (Bookshelf): строки 40px, текст 13. */
   size?: 'md' | 'lg'
+  /** compact — плотнее: строки 24px вместо 32 (настройка плотности приложения). */
+  density?: 'normal' | 'compact'
   ref?: Ref<HTMLDivElement>
 }
 
 /** Дерево сайдбара: вкладки и группы вкладок. Внутри — TreeRow, TreeGroup, TreeDrop, TreeNewRow. */
-export function TreeList({ gutter, size = 'md', className, style, ...rest }: TreeListProps) {
+export function TreeList({ gutter, size = 'md', density = 'normal', className, style, ...rest }: TreeListProps) {
   const s = gutter !== undefined ? { ...style, '--bw-tree-gutter': `${gutter}px` } as CSSProperties : style
-  return <div role="tree" className={cx('bw-tree', size === 'lg' && 'bw-tree--lg', className)} style={s} {...rest} />
+  return <div role="tree" className={cx('bw-tree', size === 'lg' && 'bw-tree--lg', density === 'compact' && 'bw-tree--compact', className)} style={s} {...rest} />
 }
 
-export interface TreeRowProps extends HTMLAttributes<HTMLDivElement> {
-  /** Метка строки в колонке меток (нужен gutter у TreeList). */
+/** Общее у вкладки и шапки группы: метка в колонке меток, значки, кнопки и состояния строки. */
+interface TreeLineProps {
+  /** Метка строки в колонке меток (нужен gutter у TreeList) — в рамке RowKey. */
   rowKey?: ReactNode
-  /** Значок 16px (фавиконка). */
-  icon?: ReactNode
-  /** Кнопки справа (закрыть) — под курсором и в фокусе. */
+  /** Готовая метка в колонке меток без обёртки (своя метка приложения). Если задана, rowKey не рисуется. */
+  lead?: ReactNode
+  /** Значки состояния справа, видны всегда (звук, автообновление). */
+  marks?: ReactNode
+  /** Кнопки справа (закрыть, добавить) — под курсором и в фокусе. */
   side?: ReactNode
-  /** Текущая (открытая) вкладка: selected-bg и полоса accent у края. */
+  /** Текущая: selected-bg и полоса accent у края. */
   current?: boolean
   /** Выделена вместе с другими (Ctrl+щелчок): пластина 20%. */
   picked?: boolean
   /** Строку тащат: бледная. */
   ghost?: boolean
+}
+
+function lineAttrs({ current, picked }: TreeLineProps) {
+  return { 'aria-current': current || undefined, 'aria-selected': picked || undefined } as const
+}
+
+function Lead({ rowKey, lead }: TreeLineProps) {
+  if (lead !== undefined && lead !== null) return <span className="bw-tree-row__lead">{lead}</span>
+  return rowKey !== undefined ? <RowKey>{rowKey}</RowKey> : null
+}
+
+function Tail({ marks, side }: TreeLineProps) {
+  return <>
+    {marks && <span className="bw-tree-row__marks">{marks}</span>}
+    {side && <span className="bw-tree-row__side">{side}</span>}
+  </>
+}
+
+export interface TreeRowProps extends HTMLAttributes<HTMLDivElement>, TreeLineProps {
+  /** Значок 16px (фавиконка). */
+  icon?: ReactNode
   ref?: Ref<HTMLDivElement>
 }
 
 /** Строка дерева: вкладка. Внутри раскрытой TreeGroup получает отступ и направляющую цветом группы. */
-export function TreeRow({ rowKey, icon, side, current, picked, ghost, className, children, ...rest }: TreeRowProps) {
+export function TreeRow({ rowKey, lead, icon, marks, side, current, picked, ghost, className, children, ...rest }: TreeRowProps) {
   return (
-    <div role="treeitem" aria-current={current || undefined} aria-selected={picked || undefined} className={cx('bw-tree-row', ghost && 'bw-tree-row--ghost', className)} {...rest}>
-      {rowKey !== undefined && <RowKey>{rowKey}</RowKey>}
+    <div role="treeitem" {...lineAttrs({ current, picked })} className={cx('bw-tree-row', ghost && 'bw-tree-row--ghost', className)} {...rest}>
+      <Lead rowKey={rowKey} lead={lead} />
       {icon && <span className="bw-tree-row__icon">{icon}</span>}
       <span className="bw-tree-row__label">{children}</span>
-      {side && <span className="bw-tree-row__side">{side}</span>}
+      <Tail marks={marks} side={side} />
     </div>
   )
 }
@@ -48,7 +74,7 @@ export function TreeRow({ rowKey, icon, side, current, picked, ghost, className,
 const CHEVRON_DOWN = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 const CHEVRON_RIGHT = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
 
-export interface TreeGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
+export interface TreeGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'>, TreeLineProps {
   /** Имя группы в пилюле. */
   name: ReactNode
   /** Число вкладок — внутри пилюли, после имени. */
@@ -58,10 +84,10 @@ export interface TreeGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   /** Цвет текста на пилюле. По умолчанию #1a1a1a в тёмной теме и белый в светлой. */
   textColor?: string
   expanded?: boolean
-  /** Метка шапки в колонке меток. */
-  rowKey?: ReactNode
-  /** Щелчок по шапке (свернуть / раскрыть). */
+  /** Щелчок по шапке (кроме пилюли, если задан onPillClick) — например, встать на группу. */
   onHeadClick?: HTMLAttributes<HTMLDivElement>['onClick']
+  /** Щелчок по пилюле — свернуть / раскрыть. До шапки не доходит. Не задан — пилюля часть шапки. */
+  onPillClick?: (e: MouseEvent<HTMLSpanElement>) => void
   /** Свойства шапки (обработчики перетаскивания, контекстное меню, data-*). */
   headProps?: HTMLAttributes<HTMLDivElement>
   /** Переименование прямо в пилюле: свойства поля (value, onChange, onKeyDown, onBlur…). Пока задано — вместо имени поле. */
@@ -71,20 +97,25 @@ export interface TreeGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   ref?: Ref<HTMLDivElement>
 }
 
-/** Группа вкладок: шапка с пилюлей (шеврон, имя, счётчик) и, если раскрыта, вкладки под ней с направляющей. */
-export function TreeGroup({ name, count, color, textColor, expanded = false, rowKey, onHeadClick, headProps, rename, dropTarget, className, style, children, ...rest }: TreeGroupProps) {
+/** Группа вкладок: шапка с пилюлей (шеврон, имя, счётчик) и, если раскрыта, вкладки под ней с направляющей.
+ *  Шапка — такая же строка, как вкладка: метка, значки (marks), кнопки (side), состояния current / picked / ghost. */
+export function TreeGroup({ name, count, color, textColor, expanded = false, rowKey, lead, marks, side, current, picked, ghost, onHeadClick, onPillClick, headProps, rename, dropTarget, className, style, children, ...rest }: TreeGroupProps) {
   const s = { ...style, '--bw-tree-group-base': color, ...(textColor ? { '--bw-tree-group-ink': textColor } : {}) } as CSSProperties
+  const pillClick = onPillClick && ((e: MouseEvent<HTMLSpanElement>) => { e.stopPropagation(); onPillClick(e) })
   return (
     <div className={cx('bw-tree-group', className)} style={s} {...rest}>
-      <div role="treeitem" aria-expanded={expanded} onClick={onHeadClick} {...headProps} className={cx('bw-tree-row', 'bw-tree-group__head', dropTarget && 'bw-tree-group__head--drop', headProps?.className)}>
-        {rowKey !== undefined && <RowKey>{rowKey}</RowKey>}
-        <span className="bw-tree-group__pill">
+      <div role="treeitem" aria-expanded={expanded} {...lineAttrs({ current, picked })} onClick={onHeadClick} {...headProps}
+        className={cx('bw-tree-row', 'bw-tree-group__head', dropTarget && 'bw-tree-group__head--drop', ghost && 'bw-tree-row--ghost', headProps?.className)}>
+        <Lead rowKey={rowKey} lead={lead} />
+        <span className={cx('bw-tree-group__pill', pillClick && 'bw-tree-group__pill--toggle')} onClick={pillClick}>
           {expanded ? CHEVRON_DOWN : CHEVRON_RIGHT}
           {rename
             ? <input aria-label="Имя группы" autoFocus {...rename} className={cx('bw-tree-group__input', rename.className)} onClick={(e) => { e.stopPropagation(); rename.onClick?.(e) }} />
             : <span className="bw-tree-group__name">{name}</span>}
           {count !== undefined && count !== null && <span className="bw-tree-group__count">{count}</span>}
         </span>
+        <span className="bw-tree-row__fill" />
+        <Tail marks={marks} side={side} />
       </div>
       {expanded && children && <div role="group" className="bw-tree-group__kids">{children}</div>}
     </div>

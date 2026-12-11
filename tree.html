@@ -119,6 +119,12 @@
   .m-b .kids .r.pick::after { left: calc(var(--gutter) + 20px); }
   .m-c .r.pick { color: var(--bw-text); box-shadow: inset 0 0 0 1px var(--bw-accent); }
 
+  /* ── 7. видна во второй панели (split view) ── */
+  .sv-a .r.split { background-color: var(--bw-surface-3); color: var(--bw-text); }
+  .sv-b .r.split { color: var(--bw-text); box-shadow: inset -3px 0 0 var(--bw-accent); }
+  .sv-c .r.split { background-color: var(--bw-selected-bg); color: var(--bw-text); box-shadow: inset 3px 0 0 var(--bw-border-strong); }
+  .decided { color: var(--bw-text-muted); }
+
   /* выбор варианта и итог для копирования */
   .opt[data-q] > header { cursor: pointer; }
   .opt[data-q] > header .pick { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--bw-font-sans); color: var(--bw-text); cursor: pointer; }
@@ -142,6 +148,7 @@
   <h1>Дерево сайдбара и Bookshelf</h1>
   <p>Пункт 4 ревизии Vimperium. Строки вкладок и групп в сайдбаре; Bookshelf рисует группы так же, только крупнее, — что выберете, пойдёт в оба. Скруглённые пилюли групп остаются (решено раньше), цвета групп — палитра Vimperium. Слева колонка меток Vim, как в приложении.</p>
   <p>В каждом вопросе меняется одно, остальное — как сейчас в Vimperium. Строки можно наводить.</p>
+  <p class="decided"><b>Раунд 1 решён 2026-12-11</b> (B, A, A, A, C, A — отмечено ниже, в пакете с 0.11.0). <b>Сейчас открыт вопрос 7</b> — вкладка, видная во второй панели split view; он в самом низу.</p>
 
   <h2><i>1</i>Шапка группы</h2>
   <p>Сейчас: квадрат-счётчик цветом группы, рядом пилюля с шевроном и именем. Сверху раскрытая «Работа», ниже свёрнутая «Чтение».</p>
@@ -179,7 +186,13 @@
   <section class="opt" data-q="q6" data-v="B"><header><b>B</b><span>Выделенные — серая <code>surface-4</code> и квадратик-отметка <code>accent</code> у края.</span></header><div class="duo" data-mock="m-b" data-state="multi"></div></section>
   <section class="opt" data-q="q6" data-v="C"><header><b>C</b><span>Выделенные — рамка 1px <code>accent</code> вокруг строки, без заливки.</span></header><div class="duo" data-mock="m-c" data-state="multi"></div></section>
 
-  <h2><i>7</i>Замечания</h2>
+  <h2><i>7</i>Вкладка видна во второй панели (split view)</h2>
+  <p>Окно разделено на две панели; «YouTube» открыта во второй. Текущая — «bedware-design» (полоса <code>accent</code> слева). Сейчас в Vimperium такая вкладка подсвечена слабо, почти как под курсором мыши. Наведите на соседние строки, чтобы сравнить.</p>
+  <section class="opt" data-q="q7" data-v="A"><header><b>A</b><span>Как сейчас: заливка <code>surface-3</code> — та же, что под курсором.</span></header><div class="duo" data-mock="sv-a" data-state="split"></div></section>
+  <section class="opt" data-q="q7" data-v="B"><header><b>B</b><span>Полоса 3px <code>accent</code> у правого края — зеркально текущей: вторая панель справа.</span></header><div class="duo" data-mock="sv-b" data-state="split"></div></section>
+  <section class="opt" data-q="q7" data-v="C"><header><b>C</b><span>Как текущая, но тише: <code>selected-bg</code> и серая полоса <code>border-strong</code> у левого края.</span></header><div class="duo" data-mock="sv-c" data-state="split"></div></section>
+
+  <h2><i>8</i>Замечания</h2>
   <p>Если что-то хочется поправить в выбранном — напишите здесь, это попадёт в ответ.</p>
   <textarea class="bw-field note-in" id="note" rows="3" style="height:auto;padding:8px 10px" placeholder="Необязательно"></textarea>
 </main>
@@ -202,8 +215,8 @@
       <span class="note">${n}</span></div>`;
 
   function sidebar(variant, state) {
-    const drag = state === 'drag', multi = state === 'multi', ren = state === 'rename';
-    return `<div class="sb ${variant}${/^(h|d|rn|nt|m)-/.test(variant) ? ' gd-a' : ''}">
+    const drag = state === 'drag', multi = state === 'multi', ren = state === 'rename', split = state === 'split';
+    return `<div class="sb ${variant}${/^(h|d|rn|nt|m|sv)-/.test(variant) ? ' gd-a' : ''}">
       ${tab('a', '#0b57d0', 'M', 'Inbox — mail')}
       <div class="grp" style="--gc:#5681B8">
         ${head('s', '#5681B8', 'Работа', 3, true, ren ? 'ren' : '')}
@@ -215,7 +228,7 @@
         </div>
       </div>
       <div class="grp" style="--gc:#7FB87F">${head('h', '#7FB87F', 'Чтение', 4, false, drag ? 'into' : '')}</div>
-      ${tab('j', '#c4302b', 'Y', 'YouTube', multi ? 'pick' : '')}
+      ${tab('j', '#c4302b', 'Y', 'YouTube', multi ? 'pick' : split ? 'split' : '')}
       <button class="r newtab">${key('t', true)}${ico('plus')}<span class="t">New Tab</span><span class="keys"><kbd class="bw-kbd">Ctrl</kbd><kbd class="bw-kbd">T</kbd></span></button>
     </div>`;
   }
@@ -228,7 +241,8 @@
   }
 
   // выбор: у каждого варианта переключатель, итог — строка внизу и кнопка «Скопировать»
-  const Q = { q1: 'шапка группы', q2: 'направляющая', q3: 'перетаскивание', q4: 'переименование', q5: 'New Tab', q6: 'выделено несколько' };
+  const Q = { q1: 'шапка группы', q2: 'направляющая', q3: 'перетаскивание', q4: 'переименование', q5: 'New Tab', q6: 'выделено несколько', q7: 'вторая панель' };
+  const DONE = { q1: 'B', q2: 'A', q3: 'A', q4: 'A', q5: 'C', q6: 'A' };
   for (const s of document.querySelectorAll('.opt[data-q]')) {
     const l = document.createElement('label');
     l.className = 'pick';
@@ -237,6 +251,7 @@
     head.append(l);
     head.addEventListener('click', (e) => { if (!e.target.closest('label')) { l.firstChild.checked = true; refresh(); } });
   }
+  for (const [q, v] of Object.entries(DONE)) { const r = document.querySelector(`input[name=${q}][value=${v}]`); if (r) r.checked = true; }
   const out = document.getElementById('out'), note = document.getElementById('note');
   function refresh() {
     let missing = 0;

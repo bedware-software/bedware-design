@@ -380,12 +380,16 @@
    В светлой теме пакет сам делает его светлее и сочнее, текст на пилюле белый (как в Vimperium). */
 .bw-tree { --tree-gutter: 0px; --tree-h: 32px; --tree-guide: calc(var(--tree-gutter) + 16px); display: flex; flex-direction: column; font: 400 12px/16px var(--font-sans); user-select: none; }
 .bw-tree--lg { --tree-h: 40px; font-size: 13px; line-height: 18px; }
+.bw-tree--compact { --tree-h: 24px; }
 .bw-tree-row { position: relative; display: flex; align-items: center; gap: 6px; height: var(--tree-h); padding: 0 8px 0 calc(var(--tree-gutter) + 8px); color: var(--text-muted); cursor: pointer; outline: none; }
 .bw-tree-row:hover { background-color: var(--surface-3); color: var(--text); }
 .bw-tree-row:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
-.bw-tree-row > .bw-rowkey { position: absolute; left: calc((var(--tree-gutter) - 20px) / 2); top: 50%; translate: 0 -50%; width: 20px; padding: 0; }
+.bw-tree-row > :is(.bw-rowkey, .bw-tree-row__lead) { position: absolute; left: calc((var(--tree-gutter) - 20px) / 2); top: 50%; translate: 0 -50%; width: 20px; padding: 0; }
 .bw-tree-row__icon { display: inline-flex; flex: none; width: 16px; height: 16px; align-items: center; justify-content: center; }
 .bw-tree-row__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-tree-row__lead { display: inline-flex; align-items: center; justify-content: center; }
+.bw-tree-row__fill { flex: 1; min-width: 0; }
+.bw-tree-row__marks { display: inline-flex; flex: none; align-items: center; gap: 2px; color: var(--text-muted); }
 .bw-tree-row__side { display: inline-flex; flex: none; align-items: center; gap: 2px; opacity: 0; transition: opacity 150ms; }
 .bw-tree-row:is(:hover, :focus-within) .bw-tree-row__side { opacity: 1; }
 /* текущая — как выбранная строка списка; выделенные (несколько, Ctrl+щелчок) — пластина 20%; тащат — бледная */
@@ -401,6 +405,7 @@
 .bw-tree-group__pill { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; padding: 3px 12px 3px 2px; border-radius: 6px; background: var(--tree-group); color: var(--tree-group-text); font: 500 12px/16px var(--font-sans); overflow: hidden; }
 .bw-tree--lg .bw-tree-group__pill { padding: 4px 14px 4px 3px; font-size: 13px; line-height: 18px; }
 .bw-tree-group__pill > svg { flex: none; }
+.bw-tree-group__pill--toggle { cursor: pointer; }
 .bw-tree-group__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bw-tree-group__count { flex: none; padding: 1px 4px; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); font: 600 10px/12px var(--font-sans); font-variant-numeric: tabular-nums; }
 /* переименование — прямо в пилюле, без рамки (A) */

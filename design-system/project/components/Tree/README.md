@@ -1,15 +1,20 @@
 Дерево сайдбара и Bookshelf: вкладки, группы вкладок, место при перетаскивании, строка «New Tab».
-React: `<TreeList gutter size>`, `<TreeRow rowKey icon side current picked ghost>`, `<TreeGroup name count color expanded rename dropTarget>`, `<TreeDrop>`, `<TreeNewRow icon keys>`.
+React: `<TreeList gutter size density>`, `<TreeRow rowKey lead icon marks side current picked ghost>`, `<TreeGroup name count color expanded onPillClick onHeadClick rename dropTarget>`, `<TreeDrop>`, `<TreeNewRow icon keys>`.
 
 ## Вкладка
 - Строка 32px (`size="lg"` — 40px, для Bookshelf): фавиконка 16px, подпись 12px `text-muted` с обрезкой, `side` (закрыть) — под курсором и в фокусе.
 - `gutter` — ширина колонки меток Vim слева (в Vimperium 33px); метка строки `rowKey` стоит в ней.
 - Текущая (`current`) — `selected-bg` и полоса `accent` 3px у края; выделенные вместе (`picked`, Ctrl+щелчок) — заливка `plate` 20%; ту, что тащат (`ghost`), — бледная.
+- `marks` — значки состояния справа, видны всегда (звук, автообновление); `side` — кнопки, видны под курсором и в фокусе.
+- `lead` — своя готовая метка приложения в колонке меток, без рамки `RowKey`.
+- `density="compact"` у `TreeList` — строки 24px вместо 32 (настройка плотности).
 
 ## Группа
 - Шапка — скруглённая пилюля цветом группы: шеврон, имя, число вкладок внутри пилюли после имени (подложка цветом текста 18%). Скругление пилюли — исключение из «без кругов», решено раньше.
 - `color` — цвет из палитры приложения как есть; в светлой теме пакет делает его светлее и сочнее, текст на пилюле белый.
 - Раскрытая (`expanded`): вкладки с отступом, слева направляющая 2px цветом группы от шеврона до последней вкладки.
+- Шапка — такая же строка, как вкладка: `current`, `picked`, `ghost`, `marks`, `side`, `lead`.
+- `onPillClick` — щелчок по пилюле (свернуть / раскрыть) отдельно от щелчка по шапке (`onHeadClick` — встать на группу).
 - `rename` — переименование прямо в пилюле, без рамки: свойства поля (`value`, `onChange`, `onKeyDown`, `onBlur`).
 - `dropTarget` — сюда бросают вкладку: шапка залита `plate` 30%, рамка `accent` 40%.
 
