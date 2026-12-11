@@ -74,7 +74,7 @@
   .into { position: relative; }
   .into.on::after { content: ''; position: absolute; inset: 0 0 0 32px; pointer-events: none; }
   .tg-a .into.on::after { background: color-mix(in srgb, var(--bw-plate) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-accent) 50%, transparent); }
-  .tg-b .into.on::after { background: color-mix(in srgb, var(--bw-plate) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-accent) 40%, transparent); }
+  .tg-b .into.on::after { background: color-mix(in srgb, var(--bw-plate) 30%, transparent); }
   .tg-c .into.on::after { outline: 1px dashed var(--bw-accent); outline-offset: -3px; }
 
   /* ── 4. строка в архиве ── */
@@ -108,6 +108,7 @@
 <main>
   <h1>Bookshelf: раздел, пустая строка, архив</h1>
   <p>Последнее, что в Bookshelf Vimperium пока своё. Панель — как в приложении: <code>TreeList size="lg"</code>, колонка меток, группы и строки из пакета. В каждом вопросе меняется одно, остальное — как сейчас. Строки можно наводить; «под курсором мыши» в макете показан заранее.</p>
+  <p class="decided"><b>Решено 2026-12-11:</b> A, A, B, B — отмечено ниже; цель броска везде (и в сайдбаре) — только заливка, без рамки. В пакете с 0.13.0: <code>TreeSection</code>, <code>TreeEmpty</code>, <code>TreeRow muted</code>.</p>
 
   <h2><i>1</i>Сворачиваемая шапка раздела «Archive · 12»</h2>
   <p>Внизу Bookshelf. Щелчок сворачивает и раскрывает раздел. Шапка — строка дерева: на неё встаёт курсор (полоса <code>accent</code>, как у вкладки), в неё бросают (заливка <code>plate</code> 30%, как у группы-цели). В пакете — <code>TreeSection</code> (<code>title</code>, <code>count</code>, <code>expanded</code>, <code>onToggle</code>, <code>current</code>, <code>dropTarget</code>). Сверху для сравнения — заголовок «To Read» (<code>GroupTitle</code>).</p>
@@ -124,7 +125,7 @@
   <h2><i>3</i>Список — цель броска</h2>
   <p>Строку из «Работы» тащат (бледная) и держат над пустым «To Read». Сейчас весь список обведён рамкой. Рамка — от черты колонки меток до правого края, без скруглений. В пакете — <code>TreeList dropTarget</code> / <code>TreeEmpty dropTarget</code>. Пустая строка — как сейчас (A).</p>
   <section class="opt" data-q="q3" data-v="A"><header><b>A</b><span>Как сейчас: рамка 1px <code>accent</code> 50% и заливка <code>plate</code> 5%.</span></header><div class="duo" data-mock="target" data-v="tg-a"></div></section>
-  <section class="opt" data-q="q3" data-v="B"><header><b>B</b><span>Как группа-цель: заливка <code>plate</code> 30% и рамка <code>accent</code> 40% — один вид для любой цели броска.</span></header><div class="duo" data-mock="target" data-v="tg-b"></div></section>
+  <section class="opt" data-q="q3" data-v="B"><header><b>B</b><span>Как группа-цель: заливка <code>plate</code> 30% — один вид для любой цели броска (рамку убрали по замечанию).</span></header><div class="duo" data-mock="target" data-v="tg-b"></div></section>
   <section class="opt" data-q="q3" data-v="C"><header><b>C</b><span>Пунктирная рамка <code>accent</code> без заливки — как пустое место, куда ляжет строка.</span></header><div class="duo" data-mock="target" data-v="tg-c"></div></section>
 
   <h2><i>4</i>Строка в архиве</h2>
@@ -195,7 +196,7 @@
 
   // выбор: у каждого варианта переключатель, итог — строка внизу и кнопка «Скопировать»
   const Q = { q1: 'шапка раздела', q2: 'пустая строка', q3: 'список-цель', q4: 'строка в архиве' };
-  const DONE = {};
+  const DONE = { q1: 'A', q2: 'A', q3: 'B', q4: 'B' };
   for (const s of document.querySelectorAll('.opt[data-q]')) {
     const l = document.createElement('label');
     l.className = 'pick';

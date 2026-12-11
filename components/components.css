@@ -398,6 +398,9 @@
 .bw-tree-row[aria-current="true"] > .bw-rowkey { border-color: var(--bw-accent); }
 .bw-tree-row[aria-selected="true"] { background-color: color-mix(in srgb, var(--bw-plate) 20%, transparent); color: var(--bw-text); }
 .bw-tree-row--ghost { opacity: .3; }
+/* в архиве (Bookshelf): бледная 60%; под курсором мыши, на курсоре Vim, выделенная и в фокусе — полная (bookshelf.html, B) */
+.bw-tree-row--muted { opacity: .6; transition: opacity var(--bw-duration-fast); }
+.bw-tree-row--muted:is(:hover, :focus-within, [aria-current="true"], [aria-selected="true"]) { opacity: 1; }
 
 /* группа: шапка с пилюлей (шеврон, имя, счётчик внутри — вариант B), под раскрытой — направляющая 2px цветом группы (A) */
 .bw-tree-group { --bw-tree-group: var(--bw-tree-group-base, var(--bw-text-muted)); --bw-tree-group-text: var(--bw-tree-group-ink, #1a1a1a); position: relative; display: flex; flex-direction: column; }
@@ -416,10 +419,20 @@
 .bw-tree-group__kids { display: flex; flex-direction: column; }
 .bw-tree-group__kids > .bw-tree-row { padding-left: calc(var(--bw-tree-gutter) + 26px); }
 .bw-tree-group__kids > .bw-tree-row::before { content: ''; position: absolute; left: var(--bw-tree-guide); top: 0; bottom: 0; width: 2px; background: var(--bw-tree-group); pointer-events: none; }
-/* группа-цель при перетаскивании — пластина 30% и рамка accent 40% (A) */
-.bw-tree-group__head--drop { background-color: color-mix(in srgb, var(--bw-plate) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bw-accent) 40%, transparent); }
+/* цель броска (группа, раздел, пустая строка) — только заливка пластиной 30%, без рамки (bookshelf.html, владелец 2026-12-11:
+   в сайдбаре и Bookshelf одинаково). Сильнее наведения: строку под курсором тоже держит заливка. */
+.bw-tree-row:is(.bw-tree-row--drop, .bw-tree-group__head--drop), .bw-tree-row:is(.bw-tree-row--drop, .bw-tree-group__head--drop):hover { background-color: color-mix(in srgb, var(--bw-plate) 30%, transparent); color: var(--bw-text); }
 
 /* место, куда встанет при перетаскивании: черта 3px accent между строками (A) */
+/* раздел дерева (Archive · 12 в Bookshelf, bookshelf.html, A): шапка — строка дерева, в ней язычок-пластина, как GroupTitle, с шевроном.
+   Строки раздела — без отступа и направляющей. */
+.bw-tree-section { display: flex; flex-direction: column; }
+.bw-tree-section__tab { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: -8px; padding: 2px 14px 3px 6px; background: var(--bw-plate); color: var(--bw-on-plate); box-shadow: inset 0 -2px 0 var(--bw-plate-edge); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); font: 700 10px/12px var(--bw-font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.bw-tree-section__tab > svg { flex: none; width: 12px; height: 12px; }
+.bw-tree-section__kids { display: flex; flex-direction: column; }
+/* пустая строка (bookshelf.html, A): ниже обычной, 12px text-dim, не подсвечивается под курсором; в группе — с отступом и направляющей */
+.bw-tree-empty { height: min(32px, var(--bw-tree-h)); font-size: 12px; color: var(--bw-text-dim); cursor: default; }
+.bw-tree-empty:hover { background-color: transparent; color: var(--bw-text-dim); }
 .bw-tree-drop { position: relative; height: 0; z-index: 2; pointer-events: none; }
 .bw-tree-drop::before { content: ''; position: absolute; left: calc(var(--bw-tree-gutter) + 4px); right: 4px; top: -1.5px; height: 3px; background: var(--bw-accent); }
 .bw-tree-group__kids > .bw-tree-drop::before { left: calc(var(--bw-tree-guide) - 1px); }

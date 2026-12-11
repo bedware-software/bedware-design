@@ -307,6 +307,7 @@
 | Перетаскивание и переименование | `<TreeRow ghost> · <TreeDrop> · <TreeGroup dropTarget> · <TreeGroup rename>` | `#Tree.drag` |
 | Плотный сайдбар | `<TreeList density="compact">` | `#Tree.compact` |
 | Bookshelf: крупнее, без колонки меток | `<TreeList size="lg">` | `#Tree.bookshelf` |
+| Bookshelf: раздел, пустая строка, архив | `<TreeSection title count expanded onHeadClick current dropTarget> · <TreeEmpty dropTarget> · <TreeRow muted>` | `#Tree.shelf` |
 
 ### Строки палитры — `#PaletteRows`
 

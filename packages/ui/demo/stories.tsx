@@ -8,7 +8,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import {
   Badge, Button, Checkbox, Toast, ColorSwatch, Count, Dot, HelpText, IconPlate, Label, ChoiceCards, ColorField, CommandRow, ConfirmDialog, Field, FormDialog, GroupTitle, Hint, HintBar, HintButton, HotkeyButton, IconButton, InputField, Kbd, LinkButton,
   ListRow, Menu, MenuHeader, UrlLine, Chips, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, Notice, OverrideNote, PageHeader, Panel, PanelFooter, PanelHeader, PanelRow, ResultRow, RowTitle, SectionTitle, Segmented, Select, SelectList,
-  Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip, TreeDrop, TreeGroup, TreeList, TreeNewRow, TreeRow,
+  Progress, Slider, Switch, Tag, Textarea, Tip, Tooltip, TreeDrop, TreeEmpty, TreeGroup, TreeList, TreeNewRow, TreeRow, TreeSection,
 } from '../src'
 import { VimFormContext, VimFormHintBar, VimModeLabel, VimFormKeysHelp, VimFormLabels, VimSectionLetter, VimSelect, VimSettingsHintBar, VimSettingsKeysHelp, useVimFormKeys, useVimSettingsKeys, vimFormKeymap, type VimFormTexts } from '../src/vim-form'
 
@@ -439,6 +439,36 @@ const treeSamples: Sample[] = [
       <TreeGroup name="Статьи" count={12} color={'#8E81C9'} />
     </TreeList>
   )),
+  bare('shelf', 'Bookshelf: раздел, пустая строка, архив', '<TreeSection title count expanded onHeadClick current dropTarget> · <TreeEmpty dropTarget> · <TreeRow muted>', () => {
+    const [open, setOpen] = useState(true)
+    const [cur, setCur] = useState('')
+    const shelfBox: CSSProperties = { width: 360, border: '1px solid var(--bw-border)', background: 'var(--bw-surface-1)' }
+    return (
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <TreeList size="lg" aria-label="Bookshelf" style={shelfBox}>
+          <GroupTitle>To Read</GroupTitle>
+          <TreeEmpty>Every reading is in a group</TreeEmpty>
+          <TreeGroup name="Чтение" count={0} color={'#7FB87F'} expanded>
+            <TreeEmpty>Drop readings here</TreeEmpty>
+          </TreeGroup>
+          <TreeSection title="Archive" count={2} expanded={open} current={cur === 'archive'} style={{ marginTop: 16 }}
+            onHeadClick={() => { setCur('archive'); setOpen(!open) }}>
+            <TreeRow icon={fav('#24292f', 'G')} muted current={cur === 'a'} onClick={() => setCur('a')}>tokio-rs/axum — README</TreeRow>
+            <TreeRow icon={fav('#b7410e', 'R')} muted current={cur === 'b'} onClick={() => setCur('b')}>The Rust Book — Ownership</TreeRow>
+          </TreeSection>
+        </TreeList>
+        <TreeList size="lg" aria-label="Bookshelf: тащат строку" style={shelfBox}>
+          <GroupTitle>To Read</GroupTitle>
+          <TreeEmpty dropTarget>Drop here to take it out of its group</TreeEmpty>
+          <TreeGroup name="Работа" count={2} color={'#5681B8'} expanded>
+            <TreeRow icon={fav('#6b4fbb', 'C')} ghost>Coolify — deploy notes</TreeRow>
+            <TreeRow icon={fav('#2f9e44', 'K')}>Uptime Kuma</TreeRow>
+          </TreeGroup>
+          <TreeSection title="Archive" count={12} dropTarget style={{ marginTop: 16 }} />
+        </TreeList>
+      </div>
+    )
+  }),
 ]
 
 const listRowSamples: Sample[] = [
@@ -899,7 +929,7 @@ export const stories: Story[] = [
   { name: 'Toast', title: 'Всплывающее уведомление', group: 'Контейнеры', tab: 'messages', height: 420, subtitle: 'Четыре вида: пластина, полоса, ярлык, черта; запись, ожидание, успех, ошибка', covers: ['Toast'], wrap: (c) => <div style={{ display: 'grid', gap: 18 }}>{c}</div>, samples: toastSamples },
   { name: 'FormDialog', title: 'Диалог с формой', group: 'Контейнеры', tab: 'messages', height: 330, subtitle: 'Шапка с плашкой, поля, кнопки, полоса подсказок', covers: ['FormDialog'], wrap: topLine, samples: formDialogSamples },
   { name: 'ListRow', title: 'Плотная строка и заголовок группы', group: 'Контейнеры', tab: 'panels', height: 560, subtitle: 'Строка 32px со значком и пояснением; строка в две строки с плиткой; заголовок, который открывает; ярлык группы', covers: ['ListRow', 'GroupTitle', 'RowTitle'], samples: listRowSamples },
-  { name: 'Tree', title: 'Дерево сайдбара', group: 'Контейнеры', tab: 'panels', height: 700, subtitle: 'Вкладки и группы: пилюля со счётчиком, направляющая, текущая и выделенные, перетаскивание, переименование, строка New Tab', covers: ['TreeList', 'TreeRow', 'TreeGroup', 'TreeDrop', 'TreeNewRow'], samples: treeSamples },
+  { name: 'Tree', title: 'Дерево сайдбара', group: 'Контейнеры', tab: 'panels', height: 960, subtitle: 'Вкладки и группы: пилюля со счётчиком, направляющая, текущая и выделенные, перетаскивание, переименование, строка New Tab; разделы, пустая строка и архив Bookshelf', covers: ['TreeList', 'TreeRow', 'TreeGroup', 'TreeSection', 'TreeEmpty', 'TreeDrop', 'TreeNewRow'], samples: treeSamples },
   { name: 'Tooltip', title: 'Подсказка при наведении', group: 'Метки', tab: 'marks', height: 180, subtitle: 'Маленькая пластина, с клавишей и без', covers: ['Tooltip', 'Tip'], samples: tooltipSamples },
   { name: 'ConfirmDialog', title: 'Диалог подтверждения', group: 'Контейнеры', tab: 'messages', height: 410, subtitle: 'Сообщение 14px, кнопки, полоса подсказок', covers: ['ConfirmDialog'], wrap: topLine, samples: confirmSamples },
   { name: 'PaletteRows', title: 'Строки палитры', group: 'Контейнеры', tab: 'panels', height: 330, subtitle: 'Высокая со значком и плотная с клавишей', covers: ['ResultRow', 'CommandRow', 'RowKey'], wrap: topLine, samples: paletteSamples },

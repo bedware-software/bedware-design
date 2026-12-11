@@ -1,5 +1,5 @@
-Дерево сайдбара и Bookshelf: вкладки, группы вкладок, место при перетаскивании, строка «New Tab».
-React: `<TreeList gutter size density>`, `<TreeRow rowKey lead icon marks side current picked ghost shown>`, `<TreeGroup name count color expanded onPillClick onHeadClick rename dropTarget>`, `<TreeDrop>`, `<TreeNewRow icon keys>`.
+Дерево сайдбара и Bookshelf: вкладки, группы вкладок, разделы, пустая строка, место при перетаскивании, строка «New Tab».
+React: `<TreeList gutter size density>`, `<TreeRow rowKey lead icon marks side current picked ghost shown muted dropTarget>`, `<TreeGroup name count color expanded onPillClick onHeadClick rename dropTarget>`, `<TreeSection title count expanded onHeadClick current dropTarget>`, `<TreeEmpty dropTarget>`, `<TreeDrop>`, `<TreeNewRow icon keys>`.
 
 ## Вкладка
 - Строка 32px (`size="lg"` — 40px, для Bookshelf): фавиконка 16px, подпись 12px `text-muted` с обрезкой, `side` (закрыть) — под курсором и в фокусе.
@@ -16,10 +16,16 @@ React: `<TreeList gutter size density>`, `<TreeRow rowKey lead icon marks side c
 - Шапка — такая же строка, как вкладка: `current`, `picked`, `ghost`, `marks`, `side`, `lead`.
 - `onPillClick` — щелчок по пилюле (свернуть / раскрыть) отдельно от щелчка по шапке (`onHeadClick` — встать на группу).
 - `rename` — переименование прямо в пилюле, без рамки: свойства поля (`value`, `onChange`, `onKeyDown`, `onBlur`).
-- `dropTarget` — сюда бросают вкладку: шапка залита `plate` 30%, рамка `accent` 40%.
+- `dropTarget` — сюда бросают вкладку: шапка залита `plate` 30%, без рамки.
+
+## Раздел и пустая строка (Bookshelf)
+- `TreeSection` — сворачиваемый раздел («Archive · 12»): шапка — строка дерева с язычком-пластиной, как `GroupTitle`, только с шевроном; щелчок по шапке сворачивает. Состояния шапки — `current`, `dropTarget`, как у строки. Строки раздела — без отступа.
+- `TreeEmpty` — пустая строка («Drop readings here»): ниже обычной, 12px `text-dim`, под курсором не подсвечивается; внутри группы — с отступом и направляющей.
+- `TreeRow muted` — строка в архиве: бледная 60%, под курсором, текущая и выделенная — полная. Не путать с `ghost` (тащат) и `gone` у `RowTitle` (объекта нет).
 
 ## Перетаскивание
 - `TreeDrop` между строками — черта 3px `accent`: туда встанет вкладка.
+- Цель броска (группа, раздел, пустая строка — `dropTarget`) — заливка `plate` 30%, без рамки; в сайдбаре и Bookshelf одинаково.
 
 ## Строка New Tab
 - `TreeNewRow` — последняя строка: голая кнопка; под курсором и в фокусе — пластина со срезами под строкой и клавиши (`keys`).

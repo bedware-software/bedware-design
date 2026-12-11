@@ -58,13 +58,17 @@ function Tail({ marks, side }: TreeLineProps) {
 export interface TreeRowProps extends HTMLAttributes<HTMLDivElement>, TreeLineProps {
   /** Значок 16px (фавиконка). */
   icon?: ReactNode
+  /** В архиве (Bookshelf): бледная 60%; под курсором, текущая, выделенная и в фокусе — полная. Не ghost (тащат) и не gone у RowTitle (объекта нет). */
+  muted?: boolean
+  /** Сюда бросают: заливка пластиной 30%. */
+  dropTarget?: boolean
   ref?: Ref<HTMLDivElement>
 }
 
 /** Строка дерева: вкладка. Внутри раскрытой TreeGroup получает отступ и направляющую цветом группы. */
-export function TreeRow({ rowKey, lead, icon, marks, side, current, picked, ghost, shown, className, children, ...rest }: TreeRowProps) {
+export function TreeRow({ rowKey, lead, icon, marks, side, current, picked, ghost, shown, muted, dropTarget, className, children, ...rest }: TreeRowProps) {
   return (
-    <div role="treeitem" {...lineAttrs({ current, picked })} className={cx('bw-tree-row', ghost && 'bw-tree-row--ghost', shown && 'bw-tree-row--shown', className)} {...rest}>
+    <div role="treeitem" {...lineAttrs({ current, picked })} className={cx('bw-tree-row', ghost && 'bw-tree-row--ghost', shown && 'bw-tree-row--shown', muted && 'bw-tree-row--muted', dropTarget && 'bw-tree-row--drop', className)} {...rest}>
       <Lead rowKey={rowKey} lead={lead} />
       {icon && <span className="bw-tree-row__icon">{icon}</span>}
       <span className="bw-tree-row__label">{children}</span>
@@ -94,7 +98,7 @@ export interface TreeGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   headProps?: HTMLAttributes<HTMLDivElement>
   /** Переименование прямо в пилюле: свойства поля (value, onChange, onKeyDown, onBlur…). Пока задано — вместо имени поле. */
   rename?: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }
-  /** Сюда бросают перетаскиваемую вкладку: шапка залита пластиной 30%. */
+  /** Сюда бросают перетаскиваемую вкладку: шапка залита пластиной 30% (без рамки). */
   dropTarget?: boolean
   ref?: Ref<HTMLDivElement>
 }
@@ -120,6 +124,57 @@ export function TreeGroup({ name, count, color, textColor, expanded = false, row
         <Tail marks={marks} side={side} />
       </div>
       {expanded && children && <div role="group" className="bw-tree-group__kids">{children}</div>}
+    </div>
+  )
+}
+
+export interface TreeSectionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>, TreeLineProps {
+  /** Название раздела («Archive») — заглавными в язычке-пластине. */
+  title: ReactNode
+  /** Число строк — после названия, через «·». */
+  count?: ReactNode
+  expanded?: boolean
+  /** Щелчок по шапке — обычно свернуть / раскрыть (и встать на раздел). */
+  onHeadClick?: HTMLAttributes<HTMLDivElement>['onClick']
+  /** Свойства шапки (обработчики перетаскивания, контекстное меню, data-*). */
+  headProps?: HTMLAttributes<HTMLDivElement>
+  /** Сюда бросают: шапка залита пластиной 30%. */
+  dropTarget?: boolean
+  ref?: Ref<HTMLDivElement>
+}
+
+/** Сворачиваемый раздел дерева («Archive · 12» внизу Bookshelf): шапка — строка дерева с язычком-пластиной (шеврон, название, число),
+ *  как GroupTitle; под ней, если раскрыт, строки без отступа. Состояния шапки — как у строки: current, picked, ghost, dropTarget. */
+export function TreeSection({ title, count, expanded = false, rowKey, lead, marks, side, current, picked, ghost, shown, onHeadClick, headProps, dropTarget, className, children, ...rest }: TreeSectionProps) {
+  return (
+    <div className={cx('bw-tree-section', className)} {...rest}>
+      <div role="treeitem" aria-expanded={expanded} {...lineAttrs({ current, picked })} onClick={onHeadClick} {...headProps}
+        className={cx('bw-tree-row', 'bw-tree-section__head', dropTarget && 'bw-tree-row--drop', ghost && 'bw-tree-row--ghost', shown && 'bw-tree-row--shown', headProps?.className)}>
+        <Lead rowKey={rowKey} lead={lead} />
+        <span className="bw-tree-section__tab">
+          {expanded ? CHEVRON_DOWN : CHEVRON_RIGHT}
+          <span>{title}{count !== undefined && count !== null && <> · {count}</>}</span>
+        </span>
+        <span className="bw-tree-row__fill" />
+        <Tail marks={marks} side={side} />
+      </div>
+      {expanded && children && <div role="group" className="bw-tree-section__kids">{children}</div>}
+    </div>
+  )
+}
+
+export interface TreeEmptyProps extends HTMLAttributes<HTMLDivElement> {
+  /** Сюда бросают (пустой список или группа — цель): заливка пластиной 30%. */
+  dropTarget?: boolean
+  ref?: Ref<HTMLDivElement>
+}
+
+/** Пустая строка дерева: «Every reading is in a group», «Drop readings here». Ниже обычной, текст 12px text-dim, под курсором не подсвечивается.
+ *  Внутри TreeGroup — с отступом и направляющей, как вкладка. */
+export function TreeEmpty({ dropTarget, className, children, ...rest }: TreeEmptyProps) {
+  return (
+    <div role="presentation" className={cx('bw-tree-row', 'bw-tree-empty', dropTarget && 'bw-tree-row--drop', className)} {...rest}>
+      <span className="bw-tree-row__label">{children}</span>
     </div>
   )
 }
