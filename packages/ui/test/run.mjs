@@ -1,5 +1,6 @@
-// Тесты пакета: каждый test/*.test.ts собирается esbuild в один файл (без React и DOM — только
-// чистые функции) и запускается встроенным раннером node:test. Запуск: npm test -w @bedware/ui.
+// Тесты пакета: каждый test/*.test.ts собирается esbuild в один файл и запускается встроенным раннером
+// node:test. DOM в node нет: вёрстку (tree-layout) меряет безголовый Chromium, без него тест пропускается.
+// Запуск: npm test -w @bedware/ui.
 import { execFileSync } from 'node:child_process'
 import { readdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'

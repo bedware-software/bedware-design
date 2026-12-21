@@ -382,6 +382,9 @@
 .bw-tree { --bw-tree-gutter: 0px; --bw-tree-h: 32px; --bw-tree-guide: calc(var(--bw-tree-gutter) + 16px); display: flex; flex-direction: column; font: 400 12px/16px var(--bw-font-sans); user-select: none; }
 .bw-tree--lg { --bw-tree-h: 40px; font-size: 13px; line-height: 18px; }
 .bw-tree--compact { --bw-tree-h: 24px; }
+/* дерево, ограниченное по высоте, прокручивается, а не ужимает строки (Вече #178): ни строка, ни шапка, ни группа, раздел
+   или их дети не сжимаются в колонке flex. :where — без веса, приложение может перекрыть. */
+:where(.bw-tree-row, :is(.bw-tree, .bw-tree-group, .bw-tree-group__kids, .bw-tree-section, .bw-tree-section__kids) > *) { flex-shrink: 0; }
 .bw-tree-row { position: relative; display: flex; align-items: center; gap: 6px; height: var(--bw-tree-h); padding: 0 8px 0 calc(var(--bw-tree-gutter) + 8px); color: var(--bw-text-muted); cursor: pointer; outline: none; }
 .bw-tree-row:hover { background-color: var(--bw-surface-3); color: var(--bw-text); }
 .bw-tree-row:focus-visible { box-shadow: inset 0 0 0 2px var(--bw-focus); }

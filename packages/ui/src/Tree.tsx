@@ -13,7 +13,8 @@ export interface TreeListProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>
 }
 
-/** Дерево сайдбара: вкладки и группы вкладок. Внутри — TreeRow, TreeGroup, TreeDrop, TreeNewRow. */
+/** Дерево сайдбара: вкладки и группы вкладок. Внутри — TreeRow, TreeGroup, TreeDrop, TreeNewRow.
+ *  Ограниченное по высоте (height, overflow: auto) — прокручивается: строки и группы не сжимаются. */
 export function TreeList({ gutter, size = 'md', density = 'normal', className, style, ...rest }: TreeListProps) {
   const s = gutter !== undefined ? { ...style, '--bw-tree-gutter': `${gutter}px` } as CSSProperties : style
   return <div role="tree" className={cx('bw-tree', size === 'lg' && 'bw-tree--lg', density === 'compact' && 'bw-tree--compact', className)} style={s} {...rest} />
