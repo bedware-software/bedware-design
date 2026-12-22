@@ -80,6 +80,8 @@ const buttonSamples: Sample[] = [
     () => <><Button size="sm" variant="primary">Сохранить</Button><Button size="sm">Изменить</Button><Button size="sm" variant="ghost">Отмена</Button><Button size="sm" variant="danger">Удалить</Button><Button size="sm" disabled>Недоступно</Button></>),
   s('quiet-danger', 'Кнопка тихая красная', 'тихая красная', '<Button variant="quiet-danger">',
     () => <><Button>Изменить</Button><Button variant="quiet-danger">Удалить</Button><Button variant="quiet-danger" icon={icons.trash(13)}>Очистить всё</Button><Button size="sm" variant="quiet-danger">Удалить</Button></>),
+  s('danger-bare', 'Кнопка красная без рамки', 'красная без рамки', '<Button variant="danger-bare">',
+    () => <><Button>Изменить</Button><Button variant="danger-bare">Снять</Button><Button variant="danger-bare" icon={icons.trash(13)}>Удалить</Button><Button size="sm" variant="danger-bare">Снять</Button><Button size="sm" variant="danger-bare" disabled>Снять</Button></>),
   s('link', 'Кнопка-ссылка', 'ссылка', '<LinkButton> · <LinkButton mono>',
     () => <><LinkButton>Вернуть по умолчанию</LinkButton><LinkButton mono>~/Library/Application Support/Runwa</LinkButton><LinkButton disabled>Недоступно</LinkButton></>),
 ]

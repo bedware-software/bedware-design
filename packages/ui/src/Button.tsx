@@ -5,8 +5,9 @@ import { cx } from './util'
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** primary — одно главное действие; secondary — обычные; ghost — «Отмена»; danger — необратимое;
    *  quiet-danger — «Удалить» в строке списка: серая, краснеет при наведении; danger-outline — красная рамка (состояние «занято»);
+   *  danger-bare — «Снять» в карточке: красный текст без рамки, под курсором и в фокусе с клавиатуры — красная пластина, как danger;
    *  bare — шапка окна и панель инструментов: без рамки, под курсором пластина; раскрытая (aria-expanded) или включённая (aria-pressed) — цвет пластины с чертой. */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet-danger' | 'danger-outline' | 'bare'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet-danger' | 'danger-outline' | 'danger-bare' | 'bare'
   /** md — 32px; sm — 24px, для строк списков и плотных панелей. */
   size?: 'md' | 'sm'
   /** Значок 12–14px слева от подписи. */

@@ -146,6 +146,7 @@
 | Кнопка выключенная | `<Button disabled>` | `#Button.disabled` |
 | Кнопка малая | `<Button size="sm">` | `#Button.sm` |
 | Кнопка тихая красная | `<Button variant="quiet-danger">` | `#Button.quiet-danger` |
+| Кнопка красная без рамки | `<Button variant="danger-bare">` | `#Button.danger-bare` |
 | Кнопка-ссылка | `<LinkButton> · <LinkButton mono>` | `#Button.link` |
 
 ### Кнопка-значок — `#IconButton`

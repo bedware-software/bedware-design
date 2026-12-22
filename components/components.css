@@ -60,6 +60,19 @@
 .bw-btn--bare:hover::before { background: var(--bw-plate); box-shadow: inset 0 -2px 0 var(--bw-plate-edge), inset 0 0 0 1px var(--bw-plate-outline); }
 .bw-btn--bare:active::before { background: var(--bw-plate-pressed); box-shadow: inset 0 2px 0 var(--bw-plate-edge), inset 0 0 0 1px var(--bw-plate-outline); }
 /* малая: 24px, в строках списков и плотных панелях */
+/* красная голая: «Снять» в карточке — красный текст без рамки и заливки; под курсором, в фокусе с клавиатуры и при нажатии — красная пластина с кромкой, как danger.
+   Наведение — только там, где оно есть (hover: hover): на телефоне касание даёт пластину на время нажатия и не залипает. */
+.bw-btn--danger-bare { color: var(--bw-error); border-radius: var(--bw-radius-plate); }
+.bw-btn--danger-bare::before { clip-path: polygon(var(--bw-cut) 0, 100% 0, 100% calc(100% - var(--bw-cut)), calc(100% - var(--bw-cut)) 100%, 0 100%, 0 var(--bw-cut)); }
+@media (hover: hover) {
+  .bw-btn--danger-bare:hover { color: var(--bw-on-error); }
+  .bw-btn--danger-bare:hover::before { background: var(--bw-error); box-shadow: inset 0 -3px 0 var(--bw-error-edge); }
+}
+.bw-btn--danger-bare:focus-visible { color: var(--bw-on-error); }
+.bw-btn--danger-bare:focus-visible::before { background: var(--bw-error); box-shadow: inset 0 -3px 0 var(--bw-error-edge); }
+.bw-btn--danger-bare:active { color: var(--bw-on-error); }
+.bw-btn--danger-bare:active::before { background: var(--bw-error); box-shadow: inset 0 2px 0 var(--bw-error-edge); }
+
 .bw-btn--sm { --bw-cut: 6px; height: 24px; padding: 0 var(--bw-space-2); font-size: 11px; }
 .bw-btn--sm.bw-btn--primary, .bw-btn--sm.bw-btn--danger { padding: 0 10px; }
 
@@ -67,7 +80,7 @@
 .bw-btn:disabled { cursor: not-allowed; transform: none; color: var(--bw-text-dim); border-color: transparent; }
 .bw-btn:disabled::before { background: repeating-linear-gradient(135deg, var(--bw-hatch-a) 0 4px, var(--bw-hatch-b) 4px 8px); box-shadow: none; }
 .bw-btn:disabled::after { display: none; }
-.bw-btn--bare:disabled::before { background: none; box-shadow: none; }
+.bw-btn--bare:disabled::before, .bw-btn--danger-bare:disabled::before { background: none; box-shadow: none; }
 
 .bw-kbd { font: 400 11px/1 var(--bw-font-mono); padding: 3px 5px; border-radius: 4px; border: 1px solid var(--bw-border-strong); background: var(--bw-surface-3); color: var(--bw-text); }
 .bw-btn .bw-kbd, .bw-kbd--on-button { border-color: color-mix(in srgb, currentColor 30%, transparent); background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
